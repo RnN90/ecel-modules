@@ -42,17 +42,25 @@ Evite caminhos absolutos, dados específicos de um LAB, permissões excessivas, 
 
 | Nível | Como |
 | --- | --- |
-| Estático | `terraform fmt`, `terraform validate`, TFLint, Trivy, OPA, Gitleaks e terraform-docs, executados por `make quality` |
+| Estático | `terraform fmt`, `terraform validate`, TFLint, Trivy, terraform-docs e, na fixture, OPA e secrets, executados por `make quality` e pelo job `quality` do CI |
 | Contrato | `terraform test` com `command = plan`, asserts e `expect_failures` |
 | Integração cloud | Somente com conta, identidade e autorização específicas; ainda não executada |
 
 Mocks de providers testam o contrato, não a nuvem. Exemplos e fixtures inicializam com `terraform init -backend=false -input=false`.
 
+Todo diretório `modules/<cloud>/<nome>/` é validado automaticamente. Para isso, cada módulo traz:
+
+- `.terraform.lock.hcl` com as versões e hashes do provider usados nos testes do catálogo. Sem ele, o módulo fica BLOCKED. O lockfile não restringe o consumidor, que usa o próprio.
+- `tests/*.tftest.hcl` com `mock_provider`, incluindo um `run` que planeja cada exemplo de `examples/`.
+- README com o bloco do terraform-docs gerado no próprio diretório do módulo.
+
+No CI, os providers são adquiridos uma única vez por `terraform providers mirror`, verificados pelos lockfiles, e os gates usam somente esse mirror.
+
 A fixture em `tests/fixtures/contract` usa somente o provider embutido `terraform` e valida o fluxo de testes do catálogo. Ela não é um módulo.
 
-## Versionamento (proposta ADR-015)
+## Versionamento (ADR-015)
 
-A proposta em vigor é versionar o repositório inteiro com SemVer:
+A ADR-015, aprovada em 05/12/2026, versiona o repositório inteiro com SemVer:
 
 | Mudança | Versão |
 | --- | --- |
@@ -62,11 +70,11 @@ A proposta em vigor é versionar o repositório inteiro com SemVer:
 
 Cada release registrará o commit SHA completo, o changelog, os módulos alterados, a matriz de compatibilidade e testes e as orientações de upgrade. Versionar o repositório inteiro simplifica revisão e release, mas exige coordenar mudanças em módulos não relacionados. Versionamento independente por módulo só será adotado diante de necessidade real e de nova decisão.
 
-Nenhuma tag ou release foi publicado até a aprovação da proposta.
+Um release só é publicado depois de o commit passar pelos Quality Gates aplicáveis aos módulos alterados.
 
 ## Consumo
 
-O consumidor referencia o módulo pelo commit SHA associado a um release aprovado, porque tags podem ser movidas. Formato da referência, apenas ilustrativo enquanto não houver módulo:
+O consumidor referencia o módulo pelo commit SHA associado a um release aprovado, porque tags podem ser movidas. Formato da referência:
 
 ```hcl
 source = "git::https://github.com/RnN90/ecel-modules.git//modules/aws/<modulo>?ref=<commit-sha-de-40-caracteres>"
@@ -78,7 +86,7 @@ O `.terraform.lock.hcl` fixa providers, não módulos Git. O catálogo é públi
 
 - **Deprecation:** exige substituto, prazo comunicado, consumidores afetados e orientação de migração. Remoções incompatíveis ocorrem somente em major.
 - **Rollback:** restaure a referência aprovada anterior e revise state, schema e plan. Não presuma que um downgrade seja seguro.
-- **Publicação:** Pull Request revisado, testes, changelog e defaults seguros precedem qualquer release. Deployment e cleanup nunca fazem parte do CI de validação do catálogo.
+- **Publicação:** Pull Request revisado, testes, changelog e defaults seguros precedem qualquer release. O release é criado somente sobre um commit da `main` cujo job `quality` do `ci.yml` concluiu com sucesso, sem FAIL nem BLOCKED; o SHA completo desse commit é o que os LABs consomem. Validações de LABs consumidores não substituem nem condicionam o release. Deployment e cleanup nunca fazem parte do CI de validação do catálogo.
 
 ## Referências
 

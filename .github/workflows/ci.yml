@@ -21,3 +21,55 @@ jobs:
           persist-credentials: false
       - name: Padrões do repositório
         run: make repository-check
+
+  # Quality Gates do catálogo: fixture e todo módulo em modules/<cloud>/<nome>/, no runner efêmero, sem credenciais
+  # cloud, sem id-token e sem secrets. TFLint/Trivy executam somente sob a DECISION-06 vinculada a este repositório
+  # (governance/remote-scanner-acceptance.json); fora dela ficam BLOCKED e reprovam. Secrets fica DEFERRED (RS-003),
+  # nunca PASS. Um release só é publicado de um commit da main com este job aprovado.
+  quality:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash --noprofile --norc -euo pipefail {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Runner context
+        run: |
+          {
+            echo "TOOLCHAIN=$RUNNER_TEMP/ecel-quality"
+            echo "QUALITY_CACHE=$RUNNER_TEMP/ecel-cache"
+            echo "PROVIDER_MIRROR=$RUNNER_TEMP/ecel-providers"
+            echo "QUALITY_EVIDENCE=$RUNNER_TEMP/ecel-evidence"
+          } >> "$GITHUB_ENV"
+          echo "commit=$GITHUB_SHA image=$ImageOS $ImageVersion arch=$(uname -m) environment=$RUNNER_ENVIRONMENT"
+          # AZURE_EXTENSION_DIR é configuração da imagem do runner (extensões do Azure CLI), não credencial.
+          env | cut -d= -f1 | grep -E '^(AWS_|AZURE_|ARM_|ACTIONS_ID_TOKEN_)' | grep -vx 'AZURE_EXTENSION_DIR' \
+            && { echo "credencial cloud no job de qualidade" >&2; exit 3; } || true
+      - name: Bootstrap da toolchain fixada (SHA-256)
+        run: python3 -B scripts/bootstrap_quality.py --prefix "$TOOLCHAIN" --cache-dir "$QUALITY_CACHE/artifacts" --policy-engine opa
+      - name: Providers dos módulos verificados pelos lockfiles
+        run: |
+          # Única etapa que adquire providers; os gates usam somente este filesystem mirror.
+          export TF_DATA_DIR="$RUNNER_TEMP/ecel-mirror-data"
+          for module in modules/*/*/; do
+            rm -rf "$TF_DATA_DIR"
+            "$TOOLCHAIN/bin/terraform" -chdir="$module" get -no-color
+            "$TOOLCHAIN/bin/terraform" -chdir="$module" providers mirror -platform=linux_amd64 "$PROVIDER_MIRROR"
+          done
+      - name: Quality Gates (fail-closed)
+        run: make quality TOOLCHAIN_ROOT="$TOOLCHAIN" QUALITY_CACHE="$QUALITY_CACHE" QUALITY_EVIDENCE="$QUALITY_EVIDENCE"
+      - name: Evidence summary
+        if: ${{ always() }}
+        run: |
+          {
+            echo "## Quality Gates"
+            echo "Commit: $GITHUB_SHA · Run: $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+            for file in applicability-results.json conformance.json; do
+              if [ -f "$QUALITY_EVIDENCE/$file" ]; then echo '```json'; cat "$QUALITY_EVIDENCE/$file"; echo '```'; fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

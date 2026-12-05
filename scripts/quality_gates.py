@@ -3,10 +3,12 @@
 
 Exit0: todos passaram;1: algum gate falhou;3: pré-requisitos bloquearam os gates.
 Ferramentas ausentes nunca representam verificação de segurança bem-sucedida.
+DEFERRED nunca conta como PASS: o exit 0 indica apenas que nenhum gate executado falhou ou bloqueou,
+e a conformidade integral só existe quando nenhum gate está DEFERRED (declarada em conformance.json).
 """
 
 import argparse
-from datetime import datetime, UTC
+from datetime import date, datetime, UTC
 import json
 import os
 from pathlib import Path
@@ -16,6 +18,40 @@ import sys
 import hashlib
 
 WORKSPACE = Path(__file__).resolve().parents[1]
+
+# Gate secrets: o Gitleaks distribuído tem vulnerabilidades CRITICAL e HIGH sem release corrigida (ECEL-FND-013).
+# Exceção temporária aprovada: o gate fica DEFERRED e o binário nunca é executado. Vale somente para execução
+# local e de CI sem credenciais cloud; após valid_until o gate bloqueia (fail-closed), sem renovação automática.
+SECRETS_EXCEPTION = {
+    "finding": "ECEL-FND-013",
+    "approved_on": "2026-11-29",
+    "valid_until": "2026-12-28",
+    "reason": "Gitleaks suspenso (ECEL-FND-013): scanner completo adiado até versão corrigida ou alternativa aprovada. "
+              "Controles compensatórios: GitHub Secret Scanning, Push Protection e revisão humana do diff",
+}
+CLOUD_CREDENTIALS = ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_PROFILE", "AWS_ROLE_ARN",
+                     "AWS_WEB_IDENTITY_TOKEN_FILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_FEDERATED_TOKEN_FILE",
+                     "ARM_CLIENT_ID", "ARM_CLIENT_SECRET", "ARM_USE_OIDC", "ACTIONS_ID_TOKEN_REQUEST_TOKEN")
+
+
+def secrets_deferred(environment, today=None):
+    """Retorna o registro DEFERRED do gate secrets ou recusa (BLOCKED) fora do escopo e do prazo da exceção."""
+    today = today or datetime.now(UTC).date()
+    if today > date.fromisoformat(SECRETS_EXCEPTION["valid_until"]):
+        raise ValueError("secrets gate exception expired on " + SECRETS_EXCEPTION["valid_until"]
+                         + "; automatic renewal is forbidden and the affected scanner is never executed")
+    if any(environment.get(name) for name in CLOUD_CREDENTIALS):
+        raise ValueError("secrets gate exception covers only runs without cloud credentials")
+    return {"status": "DEFERRED", "reason": SECRETS_EXCEPTION["reason"], "finding": SECRETS_EXCEPTION["finding"],
+            "valid_until": SECRETS_EXCEPTION["valid_until"], "scanner_executed": False, "exit_code": None}
+
+
+def conformance(results):
+    deferred = [r["gate"] for r in results if r["status"] == "DEFERRED"]
+    return {"full_conformance": not deferred and all(r["status"] == "PASS" for r in results), "deferred": deferred,
+            "summary": (f"Conformidade integral: PARCIAL ({', '.join(deferred)} DEFERRED; ver {SECRETS_EXCEPTION['finding']})"
+                        if deferred else "Conformidade integral: OK" if all(r["status"] == "PASS" for r in results)
+                        else "Conformidade integral: NÃO ATINGIDA (gates com FAIL ou BLOCKED)")}
 
 
 def digest(path):
@@ -137,6 +173,12 @@ def run(project, evidence, selected=None, portable=None, policy_engine="opa", po
             continue
         item = {"gate": name, "tool": tool}
         try:
+            if name == "secrets":
+                # Decidido antes de qualquer verificação ou execução do binário afetado.
+                item.update(secrets_deferred({**os.environ, **env}))
+                results.append(item)
+                print(f"{name}: {item['status']}")
+                continue
             binary = verified_tool(tool, root, portable)
             if portable is not None and tool in {"tflint", "trivy"}:
                 acceptance = portable.require_local_risk_acceptance(trusted_inputs=trusted_local_inputs)
@@ -174,6 +216,9 @@ def run(project, evidence, selected=None, portable=None, policy_engine="opa", po
         results.append(item)
         print(f"{name}: {item['status']}")
     (evidence / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+    summary = conformance(results)
+    (evidence / "conformance.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
+    print(summary["summary"])
     return 1 if any(r["status"] == "FAIL" for r in results) else 3 if any(r["status"] == "BLOCKED" for r in results) else 0
 
 

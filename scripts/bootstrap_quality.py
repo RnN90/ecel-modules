@@ -163,8 +163,11 @@ def bootstrap(prefix, cache, offline=False, policy_engine="opa"):
     (checks.parent / "metadata.json").write_text(json.dumps({"Digest": manifest["checks_oci_manifest_digest"], "DownloadedAt": downloaded, "MajorVersion": 2}) + "\n")
     versions = {}
     for name, item in tools.items():
+        if name == "gitleaks":
+            # Versão afetada (ECEL-FND-013): somente a integridade do artefato é verificada; o binário não é executado.
+            versions[name] = {"version": item["version"], "path": item["path"], "observed": "not executed (ECEL-FND-013)"}
+            continue
         args = ["version"] if name in {"trivy", "terraform-docs", "opa"} else ["--version"]
-        if name == "gitleaks": args = ["version"]
         result = subprocess.run([str(prefix / item["path"]), *args], env=env, capture_output=True, text=True, timeout=30)
         if result.returncode or item["version"] not in result.stdout + result.stderr:
             raise ValueError("Installed version validation failed: " + name)
