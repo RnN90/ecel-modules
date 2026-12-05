@@ -23,9 +23,9 @@
       "sha256": "22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e"
     },
     "trivy": {
-      "filename": "trivy_0.76.2_Linux-64bit.tar.gz",
-      "url": "https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz",
-      "sha256": "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf"
+      "filename": "trivy_0.77.0_Linux-64bit.tar.gz",
+      "url": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz",
+      "sha256": "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
     },
     "conftest": {
       "filename": "conftest_0.71.1_Linux_x86_64.tar.gz",
@@ -72,7 +72,7 @@
       "path": "quality-bin/tflint"
     },
     "trivy": {
-      "version": "0.76.2",
+      "version": "0.77.0",
       "artifact": "trivy",
       "member": "trivy",
       "path": "quality-bin/trivy"
