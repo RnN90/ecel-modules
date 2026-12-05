@@ -1,6 +1,28 @@
 # Changelog
 
-## Unreleased
+## v0.1.0 — 2026-12-05
+
+Primeiro release do catálogo (ADR-015). Consuma pelo SHA completo do commit do release, nunca pela tag.
+
+**Conformidade parcial declarada:** o gate `secrets` está DEFERRED pela RS-003 (ECEL-FND-013) até 28/12/2026. O Gitleaks não é executado e o scanner completo de secrets não cobriu este release. Controles compensatórios ativos: GitHub Secret Scanning, Push Protection e revisão humana do diff. Todos os demais gates aplicáveis da fixture e de `modules/aws/work-queue` passaram no job `quality` do commit do release.
+
+### Revisão upstream dos scanners
+
+- Revisão de 05/12/2026 15:17Z registrada em `governance/remote-scanner-acceptance.json`: TFLint 0.66.0 e Trivy 0.77.0 continuam as releases oficiais mais recentes. O aceite não foi renovado (aprovação, validade e condições inalteradas).
+
+### Ocorrência: execução local do Gitleaks 8.24.3 (ECEL-FND-013)
+
+- Em 05/12/2026, antes da adoção do framework RS-003 no catálogo, o binário afetado foi executado 4 vezes em linux-lab03, todas por `gitleaks detect --no-git --redact` sobre conteúdo próprio dos repositórios, sem credenciais cloud:
+  - 2 pelo `repository_profile.py` do catálogo, numa verificação local sobre a cópia versionável do ecel-modules (ambas por volta de 14:54Z);
+  - 2 pelo `make secret-check` do Azure-001, na validação dos PRs #3 e #4.
+- Resultado das execuções: "no leaks found"; a saída ficou em logs temporários locais, não publicados.
+- Verificação sem reexecutar o binário:
+  - integridade: SHA-256 igual ao receipt homologado (`e18325d5…`), inclusive na cópia `~/.local/bin/gitleaks`;
+  - nenhum processo remanescente;
+  - nenhum crontab, unidade de usuário ou alteração em arquivos de shell, SSH ou Git;
+  - nenhum arquivo inesperado alterado no período.
+- Conclusão: sem indícios de exposição ou comprometimento. Limite: não há captura de rede retroativa.
+- O binário não voltou a ser executado. No catálogo, o job `quality` e o `make quality` não o executam (RS-003).
 
 ### Primeiro módulo: `modules/aws/work-queue`
 
