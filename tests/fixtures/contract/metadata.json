@@ -1,0 +1,10 @@
+{
+  "program": "ECEL",
+  "environment": "validation",
+  "data_classification": "synthetic",
+  "owner": "responsible-engineer",
+  "cost_center": "learning",
+  "lab_id": "FOUNDATION",
+  "budget_usd": 5,
+  "region": "sa-east-1"
+}
