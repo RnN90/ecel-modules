@@ -45,6 +45,8 @@ Extração agrupada dos componentes Terraform reutilizáveis do AWS-001 e do AZU
 - Cada módulo tem `tests/contract.tftest.hcl` plan-only com provider mock e um exemplo planejado.
 - Os runs de contrato do AZURE-001 (`consumer_access` e `deadletter_scope`) foram migrados sem alterar asserts nem expect_failures. Mudaram só endereços renomeados e inputs de negócio, agora explícitos.
 
+- O exemplo do `lambda-function` usa um stub sintético (`handlers.zip`, 164 bytes) gerado de forma determinística a partir de `handlers.py`, versionado ao lado; o comando de geração está no README do módulo.
+
 ## v0.1.0 — 2026-12-05
 
 Primeiro release do catálogo (ADR-015). Consuma pelo SHA completo do commit do release, nunca pela tag.

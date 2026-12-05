@@ -11,6 +11,11 @@ Função Lambda com role de execução própria, permissions boundary obrigatór
 - **Fora do escopo:** pacote da aplicação, triggers (event source mappings, permissões de invocação) e recursos de dados. Ficam na composição ou em outros módulos.
 - **Providers:** declara `aws >= 6.73.0, < 7.0`; o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
 - **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: contrato de role, política e função, recusa de curingas e de boundary inválida e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
+- **Pacote do exemplo:** `examples/basic/package/handlers.zip` é um stub sintético de 164 bytes, sem dependências nem código da aplicação. Ele contém só `handlers.py`, versionado ao lado, e é gerado de forma determinística (data fixa, modo 0644, sem compressão). Para regenerar dentro de `examples/basic/package/`:
+
+  ```sh
+  python3 -I -c 'import zipfile; i = zipfile.ZipInfo("handlers.py", (1980, 1, 1, 0, 0, 0)); i.external_attr = 0o644 << 16; z = zipfile.ZipFile("handlers.zip", "w"); z.writestr(i, open("handlers.py", "rb").read()); z.close()'
+  ```
 
 ## Uso
 
