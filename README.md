@@ -2,7 +2,7 @@
 
 Catálogo de módulos Terraform reutilizáveis para os LABs ECEL em AWS e Azure, desenvolvido de forma incremental a partir das necessidades reais dos LABs.
 
-![Licença: Apache 2.0](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue) ![Módulos publicados: 1](https://img.shields.io/badge/m%C3%B3dulos%20publicados-1-blue)
+![Licença: Apache 2.0](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue) ![Módulos publicados: 1](https://img.shields.io/badge/m%C3%B3dulos%20publicados-11-blue)
 
 
 O workflow `ci.yml` roda em Pull Requests, pushes na `main` e dispatch manual. O job `repository-check` verifica os padrões do repositório. O job `quality` executa os Quality Gates da fixture e de todos os módulos com a toolchain fixada, sem credenciais cloud. TFLint e Trivy rodam no runner somente sob o aceite DECISION-06 vinculado a este repositório (`governance/remote-scanner-acceptance.json`); fora dele, ficam BLOCKED.
@@ -11,13 +11,23 @@ O workflow `ci.yml` roda em Pull Requests, pushes na `main` e dispatch manual. O
 
 O catálogo segue a estratégia **Incremental Shared Modules**: ele existe desde o início do programa, mas um módulo só é criado quando um LAB precisa dele e o encapsulamento traz benefício real de reúso, segurança ou manutenção. Composições específicas de um LAB permanecem no próprio LAB.
 
-> **Estado atual:** um módulo cloud, consumido pelo [AWS-001](https://github.com/RnN90/ecel-aws-001-serverless-logistics). O repositório contém também os padrões de módulos e uma fixture de contrato que valida o fluxo de testes.
+> **Estado atual:** onze módulos cloud extraídos das implementações homologadas do [AWS-001](https://github.com/RnN90/ecel-aws-001-serverless-logistics) e do [AZURE-001](https://github.com/RnN90/ecel-azure-001-serverless-logistics). Os LABs mantêm a composição arquitetural, as configurações específicas, a aplicação, os exercícios e o Assessment. O repositório contém também os padrões de módulos e uma fixture de contrato que valida o fluxo de testes.
 
 ## Módulos
 
 | Módulo | Provider | Contrato | Consumidores |
 | --- | --- | --- | --- |
+| [`modules/aws/dlq-alarm`](modules/aws/dlq-alarm/README.md) | `hashicorp/aws >= 6.73.0, < 7.0` | Alarme CloudWatch para qualquer mensagem visível em uma DLQ SQS | AWS-001 |
+| [`modules/aws/dynamodb-table`](modules/aws/dynamodb-table/README.md) | `hashicorp/aws >= 6.73.0, < 7.0` | Tabela DynamoDB on-demand com partition key e sort key opcional | AWS-001 |
+| [`modules/aws/eventbridge-sqs-route`](modules/aws/eventbridge-sqs-route/README.md) | `hashicorp/aws >= 6.73.0, < 7.0` | Event bus e regra filtrada para uma fila SQS, com retry limitado, DLQ de entrega e policies restritas à regra | AWS-001 |
+| [`modules/aws/http-api-lambda`](modules/aws/http-api-lambda/README.md) | `hashicorp/aws >= 6.73.0, < 7.0` | HTTP API com rota única autenticada por IAM, integração Lambda, throttling e access logs | AWS-001 |
+| [`modules/aws/lambda-function`](modules/aws/lambda-function/README.md) | `hashicorp/aws >= 6.73.0, < 7.0` | Função Lambda com role própria, permissions boundary obrigatória, política inline mínima, X-Ray e log group | AWS-001 |
 | [`modules/aws/work-queue`](modules/aws/work-queue/README.md) | `hashicorp/aws >= 6.73.0, < 7.0` | Fila SQS standard com DLQ dedicada, SSE, redrive de 5 tentativas e redrive allow restrito à origem | AWS-001 |
+| [`modules/azure/apim-consumption-api`](modules/azure/apim-consumption-api/README.md) | `hashicorp/azurerm >= 5.14.0, < 6.0` | APIM Consumption com identidade gerenciada, API HTTPS de operação única, policy do consumidor e serialização policy → operação | AZURE-001 |
+| [`modules/azure/cosmos-sql-serverless`](modules/azure/cosmos-sql-serverless/README.md) | `hashicorp/azurerm >= 5.14.0, < 6.0` | Cosmos DB for NoSQL serverless restrito a uma subnet, sem local auth, com roles de dados de escrita e de metadata | AZURE-001 |
+| [`modules/azure/event-grid-servicebus`](modules/azure/event-grid-servicebus/README.md) | `hashicorp/azurerm >= 5.14.0, < 6.0` | Event Grid topic → fila Service Bus por identidade gerenciada, com dead-letter em Storage Account dedicada | AZURE-001 |
+| [`modules/azure/function-app-flex`](modules/azure/function-app-flex/README.md) | `hashicorp/azurerm >= 5.14.0, < 6.0` e `Azure/azapi >= 2.14.0, < 3.0` | Function App Flex Consumption com host storage e publicação somente por identidade, VNet integration e Easy Auth opcional | AZURE-001 (2×) |
+| [`modules/azure/log-analytics-app-insights`](modules/azure/log-analytics-app-insights/README.md) | `hashicorp/azurerm >= 5.14.0, < 6.0` | Log Analytics e Application Insights somente com autenticação Entra e limites de custo | AZURE-001 |
 
 ## Ecossistema ECEL
 
