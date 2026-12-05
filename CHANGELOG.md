@@ -1,5 +1,50 @@
 # Changelog
 
+## v0.2.0 — 2026-12-05
+
+Extração agrupada dos componentes Terraform reutilizáveis do AWS-001 e do AZURE-001 (Phase 02.1.2). Adição compatível: `modules/aws/work-queue` não mudou. Consuma pelo SHA completo do commit do release, nunca pela tag.
+
+**Conformidade parcial declarada:** o gate `secrets` continua DEFERRED pela RS-003 (ECEL-FND-013) até 28/12/2026. O Gitleaks não é executado; os controles compensatórios são o GitHub Secret Scanning, o Push Protection e a revisão humana do diff.
+
+### Módulos novos
+
+| Módulo | Origem homologada |
+| --- | --- |
+| `modules/aws/lambda-function` | AWS-001 `functions.tf`: log group, role com boundary, política inline e função |
+| `modules/aws/http-api-lambda` | AWS-001 `api.tf`: HTTP API, integração, rota IAM, stage, permissão e log group de acesso |
+| `modules/aws/eventbridge-sqs-route` | AWS-001 `main.tf`: bus, regra, DLQ de entrega, policies das filas e target |
+| `modules/aws/dynamodb-table` | AWS-001 `main.tf`: tabela on-demand |
+| `modules/aws/dlq-alarm` | AWS-001 `api.tf`: alarmes das DLQs |
+| `modules/azure/function-app-flex` | AZURE-001 `modules/flex-app` |
+| `modules/azure/event-grid-servicebus` | AZURE-001 `modules/event-transport` |
+| `modules/azure/cosmos-sql-serverless` | AZURE-001 `modules/shipment-store` |
+| `modules/azure/log-analytics-app-insights` | AZURE-001 root: workspace e Application Insights |
+| `modules/azure/apim-consumption-api` | AZURE-001 `api.tf`: ciclo, APIM, API, operação e policy |
+
+### Decisões de granularidade
+
+- **Granularidade por capacidade com contrato de segurança próprio.** Recursos que só existem para a capacidade ficam no módulo:
+  - IAM e CloudWatch Logs vão com a função Lambda (role, boundary, política mínima e log group) e com a HTTP API (permissão de invocação e access logs);
+  - Storage Accounts e Managed Identities vão com o Function App (host storage por identidade) e com o transporte de eventos (dead-letter);
+  - as role assignments internas da capacidade também ficam no módulo, por exemplo a identidade do topic na fila e no dead-letter.
+- **Sem módulos genéricos de Storage Account ou Managed Identity.** As duas contas do AZURE-001 têm regras de rede diferentes: só a de runtime precisa da exceção AVD-AZU-0010. Separá-las num módulo comum ampliaria essa exceção ou criaria uma abstração sem segundo consumidor.
+- **Fora do catálogo:**
+  - DLQ de processamento, event source mapping e role assignments entre capacidades: dependem dos principais e das regras de negócio de cada LAB e pertencem à composição;
+  - S3, VPC e componentes sem consumidor concreto.
+- **HCL preservado.**
+  - Só valores de negócio viraram inputs: nomes, rotas, filtros de evento, database e container, partition key, policy XML.
+  - Defaults que antes eram constantes reproduzem exatamente os valores homologados.
+  - Tags dos módulos AWS são opcionais (nulas): o AWS-001 aplica tags por `default_tags`, e o plan continua idêntico.
+- **Endereços.**
+  - Nomes de recursos com sentido de negócio passaram a nomes genéricos (`this`, `queue`, `writer`).
+  - Os consumidores registram a correspondência em blocos `moved`.
+  - `function-app-flex` mantém todos os endereços do `flex-app`.
+
+### Testes
+
+- Cada módulo tem `tests/contract.tftest.hcl` plan-only com provider mock e um exemplo planejado.
+- Os runs de contrato do AZURE-001 (`consumer_access` e `deadletter_scope`) foram migrados sem alterar asserts nem expect_failures. Mudaram só endereços renomeados e inputs de negócio, agora explícitos.
+
 ## v0.1.0 — 2026-12-05
 
 Primeiro release do catálogo (ADR-015). Consuma pelo SHA completo do commit do release, nunca pela tag.

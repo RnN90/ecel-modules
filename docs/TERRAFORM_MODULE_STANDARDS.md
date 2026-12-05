@@ -4,9 +4,11 @@ Fonte oficial dos padrões de desenvolvimento, teste, versionamento e consumo do
 
 ## Estratégia
 
-A decisão ARCH-REPO, aprovada em 28/11/2026, estabelece um repositório compartilhado desde o início e módulos desenvolvidos sob demanda dos consumidores. O AWS-001 é o primeiro consumidor previsto. Nenhum LAB depende de um catálogo completo para começar, e não são criados módulos especulativos, como Lambda, DynamoDB, SQS, API Gateway, VPC ou EC2 genéricos.
+A decisão ARCH-REPO, aprovada em 28/11/2026, estabelece um repositório compartilhado desde o início e módulos desenvolvidos sob demanda dos consumidores. Nenhum LAB depende de um catálogo completo para começar. Um módulo nasce da extração de uma implementação já homologada em um LAB: preserva o HCL, transforma em inputs apenas os valores específicos do LAB e não cria variantes especulativas. VPC, EC2 e componentes sem consumidor concreto continuam fora do catálogo.
 
 Uma composição permanece no LAB quando o encapsulamento não traz benefício concreto de reúso, governança ou segurança.
+
+A granularidade é a de uma capacidade com contrato de segurança próprio (por exemplo, função com role e boundary, ou rota HTTP autenticada com permissão de invocação), não a de um recurso isolado. Recursos auxiliares que só existem para essa capacidade, como log groups, identidades gerenciadas e Storage Accounts dedicadas, ficam no mesmo módulo. Role assignments e permissões entre capacidades pertencem à composição do LAB, que conhece os principais.
 
 ## Estrutura de um módulo
 
