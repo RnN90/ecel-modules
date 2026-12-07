@@ -93,6 +93,25 @@ variable "log_retention_days" {
   }
 }
 
+variable "cors" {
+  type = object({
+    allow_origins   = set(string)
+    allow_methods   = set(string)
+    allow_headers   = set(string)
+    max_age_seconds = optional(number, 300)
+  })
+  description = "CORS da API, com origens HTTPS exatas. Nulo não configura CORS. Cookies e credenciais do navegador nunca são aceitos."
+  default     = null
+  validation {
+    condition     = var.cors == null ? true : length(var.cors.allow_origins) > 0 && alltrue([for origin in var.cors.allow_origins : can(regex("^https://[a-z0-9.-]+$", origin))])
+    error_message = "Informe ao menos uma origem HTTPS exata, sem curinga, caminho ou barra final."
+  }
+  validation {
+    condition     = var.cors == null ? true : length(var.cors.allow_methods) > 0 && !contains(var.cors.allow_methods, "*") && !contains(var.cors.allow_headers, "*")
+    error_message = "Métodos e headers devem ser explícitos."
+  }
+}
+
 variable "tags" {
   type        = map(string)
   description = "Tags adicionais dos recursos. Nulo quando o consumidor aplica as tags por `default_tags` no provider."

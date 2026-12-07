@@ -8,6 +8,7 @@ HTTP API do API Gateway com uma rota autenticada por IAM (SigV4) integrada a uma
   - Integração `AWS_PROXY` com payload 2.0.
   - Permissão de invocação restrita ao principal `apigateway.amazonaws.com`, à rota, ao stage e à conta de origem.
   - Stage com auto deploy, throttling obrigatório e access logs JSON em log group com retenção de 7 dias por padrão.
+  - CORS opcional (`cors`), com origens HTTPS, métodos e headers exatos, sem credenciais do navegador. Não altera a autorização das rotas.
 - **Fora do escopo:** a função Lambda (módulo `lambda-function`), domínios customizados, autorizadores JWT e múltiplas rotas.
 - **Providers:** declara `aws >= 6.73.0, < 7.0`; o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
 - **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: contrato da rota, permissão, throttling e URL, recusa de `ANY` e de stage sem throttling e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
@@ -71,6 +72,7 @@ No modules.
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_access_log_group_name"></a> [access\_log\_group\_name](#input\_access\_log\_group\_name) | Nome do log group dos access logs do stage. | `string` | n/a | yes |
+| <a name="input_cors"></a> [cors](#input\_cors) | CORS da API, com origens HTTPS exatas. Nulo não configura CORS. Cookies e credenciais do navegador nunca são aceitos. | <pre>object({<br/>    allow_origins   = set(string)<br/>    allow_methods   = set(string)<br/>    allow_headers   = set(string)<br/>    max_age_seconds = optional(number, 300)<br/>  })</pre> | `null` | no |
 | <a name="input_function_invoke_arn"></a> [function\_invoke\_arn](#input\_function\_invoke\_arn) | ARN de invocação da função Lambda integrada. | `string` | n/a | yes |
 | <a name="input_function_name"></a> [function\_name](#input\_function\_name) | Nome da função Lambda integrada. | `string` | n/a | yes |
 | <a name="input_log_retention_days"></a> [log\_retention\_days](#input\_log\_retention\_days) | Retenção dos access logs em dias. | `number` | `7` | no |
