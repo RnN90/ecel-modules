@@ -1,8 +1,10 @@
 # Changelog
 
-## v0.4.0 — não publicado
+## v0.4.0 — 2026-12-07
 
-Adição compatível em `modules/aws/http-api-lambda`; os outros módulos não mudam.
+Adição compatível em `modules/aws/http-api-lambda`; os outros módulos não mudam. Consuma pelo SHA completo do commit do release, nunca pela tag.
+
+**Conformidade parcial declarada:** o gate `secrets` continua DEFERRED pela RS-003 (ECEL-FND-013) até 28/12/2026, com os mesmos controles compensatórios do v0.2.0.
 
 - **`cors`** (opcional, nulo por padrão): origens HTTPS, métodos e headers exatos, validados um a um, sem curinga (nem parcial) e sem credenciais do navegador. As rotas continuam com `AWS_IAM`.
 - **Consumidor:** frontend do AWS-001 (Phase 02.3).
