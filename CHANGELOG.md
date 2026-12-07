@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3.0 — não publicado
+
+Adição compatível em `modules/aws/dynamodb-table`; os outros módulos não mudam. Consuma pelo SHA completo do commit do release, nunca pela tag.
+
+**Conformidade parcial declarada:** o gate `secrets` continua DEFERRED pela RS-003 (ECEL-FND-013) até 28/12/2026, com os mesmos controles compensatórios do v0.2.0.
+
+- **`global_secondary_indexes`** (opcional, vazio por padrão): índices secundários globais com chaves tipadas e projeção `KEYS_ONLY`, `INCLUDE` ou `ALL`. Usa `key_schema`, porque `hash_key` e `range_key` do índice estão obsoletos no provider 6.73.0.
+- **`index_arns`**: ARN de cada índice, para permissões de `Query` restritas.
+- **Consumidor:** listagem de remessas do AWS-001 (Phase 02.2.3).
+
 ## v0.2.0 — 2026-12-05
 
 Extração agrupada dos componentes Terraform reutilizáveis do AWS-001 e do AZURE-001 (Phase 02.1.2). Adição compatível: `modules/aws/work-queue` não mudou. Consuma pelo SHA completo do commit do release, nunca pela tag.
