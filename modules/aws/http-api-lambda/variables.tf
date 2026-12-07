@@ -103,12 +103,20 @@ variable "cors" {
   description = "CORS da API, com origens HTTPS exatas. Nulo não configura CORS. Cookies e credenciais do navegador nunca são aceitos."
   default     = null
   validation {
-    condition     = var.cors == null ? true : length(var.cors.allow_origins) > 0 && alltrue([for origin in var.cors.allow_origins : can(regex("^https://[a-z0-9.-]+$", origin))])
-    error_message = "Informe ao menos uma origem HTTPS exata, sem curinga, caminho ou barra final."
+    condition     = var.cors == null ? true : length(var.cors.allow_origins) > 0 && alltrue([for origin in var.cors.allow_origins : can(regex("^https://([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])$", origin))])
+    error_message = "Informe ao menos uma origem HTTPS exata (hostname completo em minúsculas), sem curinga, porta, caminho ou barra final."
   }
   validation {
-    condition     = var.cors == null ? true : length(var.cors.allow_methods) > 0 && !contains(var.cors.allow_methods, "*") && !contains(var.cors.allow_headers, "*")
-    error_message = "Métodos e headers devem ser explícitos."
+    condition     = var.cors == null ? true : length(var.cors.allow_methods) > 0 && alltrue([for method in var.cors.allow_methods : contains(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"], method)])
+    error_message = "Métodos devem ser explícitos: GET, HEAD, POST, PUT, PATCH ou DELETE."
+  }
+  validation {
+    condition     = var.cors == null ? true : alltrue([for header in var.cors.allow_headers : can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", header))])
+    error_message = "Headers devem ser nomes exatos em minúsculas, sem curinga."
+  }
+  validation {
+    condition     = var.cors == null ? true : var.cors.max_age_seconds >= 0 && var.cors.max_age_seconds <= 86400 && floor(var.cors.max_age_seconds) == var.cors.max_age_seconds
+    error_message = "max_age_seconds deve ser inteiro entre 0 e 86400."
   }
 }
 

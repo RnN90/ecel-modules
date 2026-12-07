@@ -4,7 +4,7 @@
 
 Adição compatível em `modules/aws/http-api-lambda`; os outros módulos não mudam.
 
-- **`cors`** (opcional, nulo por padrão): origens HTTPS, métodos e headers exatos, sem curinga e sem credenciais do navegador. As rotas continuam com `AWS_IAM`.
+- **`cors`** (opcional, nulo por padrão): origens HTTPS, métodos e headers exatos, validados um a um, sem curinga (nem parcial) e sem credenciais do navegador. As rotas continuam com `AWS_IAM`.
 - **Consumidor:** frontend do AWS-001 (Phase 02.3).
 
 ## v0.3.0 — 2026-12-07

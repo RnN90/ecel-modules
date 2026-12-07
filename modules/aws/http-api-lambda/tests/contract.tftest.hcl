@@ -73,18 +73,98 @@ run "exact_cors" {
   }
 }
 
-run "reject_wildcard_origin" {
+run "reject_cors_wildcard_origin" {
   command = plan
   variables {
-    cors = { allow_origins = ["*"], allow_methods = ["GET"], allow_headers = [] }
+    cors = { allow_origins = ["*"], allow_methods = ["GET"], allow_headers = ["authorization"] }
   }
   expect_failures = [var.cors]
 }
 
-run "reject_wildcard_headers" {
+run "reject_cors_wildcard_subdomain_origin" {
   command = plan
   variables {
-    cors = { allow_origins = ["https://app.example"], allow_methods = ["GET"], allow_headers = ["*"] }
+    cors = { allow_origins = ["https://*.cloudfront.net"], allow_methods = ["GET"], allow_headers = ["authorization"] }
+  }
+  expect_failures = [var.cors]
+}
+
+run "reject_cors_http_origin" {
+  command = plan
+  variables {
+    cors = { allow_origins = ["http://app.example.com"], allow_methods = ["GET"], allow_headers = ["authorization"] }
+  }
+  expect_failures = [var.cors]
+}
+
+run "reject_cors_malformed_origin" {
+  command = plan
+  variables {
+    cors = { allow_origins = ["https://.."], allow_methods = ["GET"], allow_headers = ["authorization"] }
+  }
+  expect_failures = [var.cors]
+}
+
+run "reject_cors_origin_with_path" {
+  command = plan
+  variables {
+    cors = { allow_origins = ["https://app.example.com/"], allow_methods = ["GET"], allow_headers = ["authorization"] }
+  }
+  expect_failures = [var.cors]
+}
+
+run "reject_cors_one_invalid_origin_among_valid" {
+  command = plan
+  variables {
+    cors = { allow_origins = ["https://app.example.com", "https://*"], allow_methods = ["GET"], allow_headers = ["authorization"] }
+  }
+  expect_failures = [var.cors]
+}
+
+run "reject_cors_empty_origins" {
+  command = plan
+  variables {
+    cors = { allow_origins = [], allow_methods = ["GET"], allow_headers = ["authorization"] }
+  }
+  expect_failures = [var.cors]
+}
+
+run "reject_cors_wildcard_method" {
+  command = plan
+  variables {
+    cors = { allow_origins = ["https://app.example.com"], allow_methods = ["*"], allow_headers = ["authorization"] }
+  }
+  expect_failures = [var.cors]
+}
+
+run "reject_cors_any_method" {
+  command = plan
+  variables {
+    cors = { allow_origins = ["https://app.example.com"], allow_methods = ["GET", "ANY"], allow_headers = ["authorization"] }
+  }
+  expect_failures = [var.cors]
+}
+
+run "reject_cors_wildcard_headers" {
+  command = plan
+  variables {
+    cors = { allow_origins = ["https://app.example.com"], allow_methods = ["GET"], allow_headers = ["*"] }
+  }
+  expect_failures = [var.cors]
+}
+
+run "reject_cors_partial_wildcard_header" {
+  command = plan
+  variables {
+    cors = { allow_origins = ["https://app.example.com"], allow_methods = ["GET"], allow_headers = ["x-*"] }
+  }
+  expect_failures = [var.cors]
+}
+
+run "reject_cors_max_age_out_of_range" {
+  command = plan
+  variables {
+    cors = { allow_origins = ["https://app.example.com"], allow_methods = ["GET"], allow_headers = ["authorization"], max_age_seconds = 86401 }
   }
   expect_failures = [var.cors]
 }
