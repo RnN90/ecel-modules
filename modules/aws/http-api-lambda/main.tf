@@ -12,6 +12,17 @@ resource "aws_apigatewayv2_api" "this" {
   name          = var.name
   protocol_type = "HTTP"
   tags          = var.tags
+  # CORS libera a leitura pelo navegador; a autorização continua sendo o AWS_IAM de cada rota.
+  dynamic "cors_configuration" {
+    for_each = var.cors[*]
+    content {
+      allow_origins     = cors_configuration.value.allow_origins
+      allow_methods     = cors_configuration.value.allow_methods
+      allow_headers     = cors_configuration.value.allow_headers
+      max_age           = cors_configuration.value.max_age_seconds
+      allow_credentials = false
+    }
+  }
 }
 
 resource "aws_apigatewayv2_integration" "this" {
