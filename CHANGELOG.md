@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.3.0 — não publicado
+## v0.3.0 — 2026-12-07
 
 Adição compatível em `modules/aws/dynamodb-table`; os outros módulos não mudam. Consuma pelo SHA completo do commit do release, nunca pela tag.
 
