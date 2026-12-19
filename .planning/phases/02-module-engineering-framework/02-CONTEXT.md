@@ -28,9 +28,9 @@ Estabelecer a fundação de engenharia reutilizável, segura, reproduzível e de
 4. **Adoção opt-in:** `AWS-001` e `AZURE-001` não sofrem migração compulsória de snapshots ou referências de módulos.
 5. **CI convencional sem credenciais cloud:** Níveis 1–3 rodam sem credenciais AWS/Azure; Nível 4 (Cloud Integration) usará workflows dedicados e isolados mediante aprovação específica.
 
-## 4. Decisões Estratégicas Pendentes (Para Rodada Única de Discussão)
+## 4. Decisões Estratégicas Aprovadas (Rodada de Aprovação do Plan 02.1)
 
-1. **`RS-003` / `ECEL-FND-013` (Gitleaks):** Autorizar auditoria de `gitleaks v8.30.1` via `trivy rootfs` (e eventual bump do lockfile caso Go `1.24.11` não apresente HIGH/CRITICAL) ou definir scanner alternativo antes de `28/12/2026`?
-2. **`DECISION-06` (TFLint `0.66.0` & Trivy `0.77.0`):** Renovar aceite com prazo definido para TFLint `0.66.0` (sem release upstream mais nova) ou adotar o modelo `AZURE-001` (`AZ-CD-06`: manter Trivy `0.77.0` ativo e TFLint `BLOCKED`/substituído por checks)?
-3. **`AVD-AZU-0010` (`function-app-flex`):** Renovar exceção datada com justificativa `ADR-003` (zero bypass `AzureServices`) ou planejar evolução compatível com Private Endpoint + `public_network_access_enabled = false`?
-4. **Modelo de Metadata (`project_type`):** Aprovar os campos candidatos (`program`, `project_type`, `project_id`, `environment`, `owner`, `cost_center`, `region`, `data_classification`, `budget_usd`, e `lab_id` obrigatório apenas quando `project_type == "lab"`)?
+1. **`DECISION-02-A` — `RS-003` / `ECEL-FND-013` (Gitleaks):** Autorizada auditoria isolada de `gitleaks v8.30.1`; priorizar Gitleaks se elegível, ou avaliar alternativa apenas se não houver versão elegível. Gate `G07` corrigido para validar expiração (`valid_until`), registros ausentes/inválidos e credenciais cloud. *(Resultado da auditoria em 19/12/2026: `v8.30.1` possui 79 vulnerabilidades — 1 CRITICAL e 43 HIGH — e é inelegível; requer decisão humana entre renovação datada ou scanner alternativo antes de `28/12/2026`.)*
+2. **`DECISION-02-B` — `DECISION-06` (`TFLint 0.66.0` & `Trivy 0.77.0`):** Avaliar separadamente `TFLint` e `Trivy` (referência `AZ-CD-06` do `AZURE-001`); corrigir `rb002_guard` em `portable_quality.py`; não renovar automaticamente.
+3. **`DECISION-02-C` — `AVD-AZU-0010` (`function-app-flex`):** Preservar implementação, contratos e `AZURE-001` (`0b0aebb`); não habilitar `AzureServices` bypass; registrar no roadmap avaliação futura de Private Endpoint + `public_network_access_enabled = false`.
+4. **`DECISION-02-D` — Modelo Genérico de Metadata (implementação no Plan `02.2`):** Aprovados conceitualmente perfis `lab`, `enterprise`, `platform`, `module-catalog` e atributos (`program`, `project_type`, `project_id`, `owner`, `environment`, `cost_center`, `region`, `data_classification`, `budget_usd`, `lab_id` obrigatório somente quando `project_type == "lab"`), sem fallbacks permissivos e com adoção opt-in.

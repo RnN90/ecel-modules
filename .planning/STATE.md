@@ -1,23 +1,10 @@
 # Estado do Planejamento (GSD)
 
-- **Fase ativa:** Phase 02 — Module Engineering Framework & Lifecycle (`PLANEJADA — Aguardando autorização para execução`)
-- **Fase anterior:** Phase 01 (01, 01.1 e 01.2) — `PASS / CLOSED` (`v0.4.1`)
-- **Baselines oficiais verificadas (19/12/2026):**
-  - `RnN90/ecel` `main`: `a9d653cc0ba9970136fe68b103a21919c1fd9b2d`
-  - `RnN90/ecel-template` `main`: `d0d52adefe8e15ee252d267f5334ef35b4d5140e`
-  - `RnN90/ecel-modules` `main`: `2d89faf7d9dd9e06a682eaf83d0fd9b1b5409aed` (release `v0.4.1`)
-- **Ambiente (`linux-lab03`):** partição `/` com **18 GB livres** (82% em uso — bloqueio anterior de 315 MB resolvido).
-- **Testes do catálogo:** `66 passed, 0 failed` (fixture + 11 módulos); `make repository-check` `PASS`.
-- **Exceções vigentes (prazo `2026-12-28`):** `RS-003` / `ECEL-FND-013`, `DECISION-06`, `AVD-AZU-0010`.
-
-## Artefatos da Phase 02 Produzidos
-
-- `.planning/phases/02-module-engineering-framework/02-CONTEXT.md`
-- `.planning/phases/02-module-engineering-framework/02-REQUIREMENTS.md`
-- `.planning/phases/02-module-engineering-framework/02-RESEARCH.md`
-- `.planning/phases/02-module-engineering-framework/02.1-PLAN.md`
-- `.planning/phases/02-module-engineering-framework/02.2-PLAN.md`
-- `.planning/phases/02-module-engineering-framework/02.3-PLAN.md`
-- `.planning/phases/02-module-engineering-framework/02.4-PLAN.md`
-- `.planning/phases/02-module-engineering-framework/02-VERIFICATION.md`
-- `.planning/phases/02-module-engineering-framework/02-HANDOFF.md`
+- **Fase ativa:** Phase 02 — Module Engineering Framework & Lifecycle (`Plan 02.1 executado localmente — aguardando decisões humanas para 28/12/2026 e autorização de push/PRs antes do Plan 02.2`)
+- **Decisões estratégicas aprovadas:** `DECISION-02-A` (`RS-003`/`ECEL-FND-013`), `DECISION-02-B` (`DECISION-06`), `DECISION-02-C` (`AVD-AZU-0010`), `DECISION-02-D` (modelo genérico de metadata — implementação reservada ao Plan `02.2`).
+- **Branches locais do Plan 02.1 (sem push/PR/merge):**
+  - `RnN90/ecel`: `fix/g07-exception-expiry` (`4cf6c5a` sobre `a9d653c`)
+  - `RnN90/ecel-template`: `docs/toolchain-security-audit` (`fc9569e` sobre `d0d52ad`)
+  - `RnN90/ecel-modules`: `fix/plan-02-1-security-readiness` (sobre `docs/phase-02-planning` @ `c92439e` → `v0.4.1` @ `2d89faf`)
+- **Ambiente (`linux-lab03`):** `/` com **18 GB livres** (`17%` inodes usados); `/tmp` com **1.3 GB livres** (`9%` inodes usados); `make bootstrap-quality` concluído (`11` ferramentas, `8124` arquivos).
+- **Exceções vigentes (expiração `2026-12-28` — sem renovação automática):** `RS-003` / `ECEL-FND-013`, `DECISION-06`, `AVD-AZU-0010`.
