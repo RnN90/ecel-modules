@@ -2,7 +2,7 @@
 
 Este roadmap organiza a evolução das capacidades tecnológicas do catálogo `ecel-modules` sob a estratégia **Module-First Engineering**, de forma independente de LABs individuais.
 
-> **Escopo de autorização:** este documento é de planejamento arquitetural. A inclusão de capacidades futuras no roadmap **não** autoriza o desenvolvimento ou publicação imediata de novos módulos nesta fase (Phase 01).
+> **Escopo de autorização:** este documento é de planejamento arquitetural. A inclusão de capacidades futuras no roadmap **não** autoriza o desenvolvimento ou publicação imediata de novos módulos nesta fase (Phase 02 — Module Engineering Framework & Lifecycle).
 
 ## Critérios de Priorização
 

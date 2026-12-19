@@ -40,10 +40,11 @@ Composições arquiteturais específicas de cada ambiente permanecem nos respect
 ## Documentação estrutural do catálogo
 
 - [Catálogo Oficial de Módulos](docs/CATALOG.md) — inventário completo, contratos, dependências, evidências e releases aplicáveis.
+- [Module Golden Path](docs/MODULE_GOLDEN_PATH.md) — estrutura obrigatória/condicional, *Module Design Specification*, contratos e onboarding de novos módulos.
 - [Padrões de Módulos Terraform](docs/TERRAFORM_MODULE_STANDARDS.md) — estratégia Module-First, princípios arquiteturais, interfaces, versionamento (`ADR-015`) e lifecycle.
 - [Roadmap de Módulos](docs/ROADMAP.md) — domínios tecnológicos e capacidades candidatas às próximas ondas.
-- [Modelo de Maturidade](docs/MATURITY_MODEL.md) — estados auditáveis (`PLANNED` a `ENTERPRISE READY` / `DEPRECATED`), critérios e regras de promoção.
-- [Estratégia de Testes e Quality Gates](docs/TESTING_STRATEGY.md) — auditoria do Quality Framework e estratégia futura de integração cloud.
+- [Modelo de Maturidade](docs/MATURITY_MODEL.md) — estados auditáveis (`PLANNED` a `ENTERPRISE READY` / `DEPRECATED`), regras de promoção/regressão e gestão de versões.
+- [Estratégia de Testes e Quality Gates](docs/TESTING_STRATEGY.md) — auditoria do Quality Framework e estratégia de validação em 5 níveis.
 
 ## Ecossistema ECEL
 
@@ -58,7 +59,7 @@ Composições arquiteturais específicas de cada ambiente permanecem nos respect
 ## Como um módulo nasce
 
 1. Uma capacidade tecnológica ou necessidade arquitetural é identificada e avaliada quanto a reúso, segurança, governança e manutenção (evitando abstrações sem benefício técnico).
-2. O contrato é especificado e o módulo é desenvolvido em `modules/<aws|azure>/<nome-em-kebab-case>/` com defaults seguros, exemplo reproduzível, `.terraform.lock.hcl`, testes `terraform test` e documentação padronizada.
+2. O contrato é especificado via *Module Design Specification* (`DESIGNED`) e implementado conforme o [Module Golden Path](docs/MODULE_GOLDEN_PATH.md) em `modules/<aws|azure>/<nome-em-kebab-case>/` com defaults seguros, exemplo reproduzível, `.terraform.lock.hcl`, testes `terraform test` e documentação padronizada.
 3. Após revisão técnica e aprovação nos Quality Gates fail-closed, um release SemVer (`ADR-015`) é publicado na `main`.
 4. Os consumidores referenciam o módulo pelo commit SHA completo de 40 caracteres associado ao release aprovado.
 
