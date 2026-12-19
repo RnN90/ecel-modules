@@ -1,13 +1,15 @@
 # Changelog
 
-## [Unreleased]
+## v0.4.1 — 2026-12-19
 
-Realinhamento estratégico e padronização documental do catálogo (**Phase 01: Module-First Engineering**), preservando integralmente todos os contratos Terraform, implementações HCL, defaults de segurança, lockfiles, caminhos de módulos e compatibilidade com releases anteriores (`v0.1.0` a `v0.4.0`).
+Realinhamento estratégico e padronização documental do catálogo (**Phase 01: Module-First Engineering**, classificação `patch` conforme `ADR-015`). Nenhum contrato Terraform, arquivo HCL, default de segurança, lockfile ou caminho de módulo foi alterado; os outros módulos e releases anteriores permanecem compatíveis. Consuma sempre pelo SHA completo do commit do release, nunca pela tag.
 
-- **Posicionamento estratégico:** atualização de `README.md`, `CONTRIBUTING.md` e `docs/TERRAFORM_MODULE_STANDARDS.md` para **Module-First Engineering**, com formalização dos 13 princípios arquiteturais.
-- **Catálogo, roadmap, maturidade e testes:** criação de `docs/CATALOG.md`, `docs/ROADMAP.md`, `docs/MATURITY_MODEL.md` e `docs/TESTING_STRATEGY.md`.
+**Conformidade parcial declarada:** o gate `secrets` continua `DEFERRED` pela `RS-003` (`ECEL-FND-013`) até 28/12/2026. O Gitleaks não é executado; os controles compensatórios são o GitHub Secret Scanning, o Push Protection e a revisão humana do diff. Todos os demais gates aplicáveis da fixture e dos 11 módulos passaram no job `quality` do CI.
+
+- **Posicionamento estratégico:** atualização de `README.md`, `CONTRIBUTING.md` e `docs/TERRAFORM_MODULE_STANDARDS.md` para **Module-First Engineering**, com formalização dos 13 princípios arquiteturais e sincronização normativa em `RnN90/ecel` (PR #2) e `RnN90/ecel-template` (PR #1).
+- **Catálogo, roadmap, maturidade e testes:** criação de `docs/CATALOG.md`, `docs/ROADMAP.md` (12 domínios independentes de LABs), `docs/MATURITY_MODEL.md` (7 estados auditáveis) e `docs/TESTING_STRATEGY.md`.
 - **Padronização dos 11 módulos existentes:** atualização dos `README.md` de `modules/aws/*` (6) e `modules/azure/*` (5) com distinção explícita entre fonte oficial (`ecel-modules`), responsabilidade atual, segurança/FinOps, consumidores conhecidos (`AWS-001` e `AZURE-001`), maturidade (`CONTRACT VALIDATED`) e histórico legítimo de homologação, mantendo intactos os blocos `terraform-docs`.
-- **Avaliação SemVer (`ADR-015`):** alteração exclusivamente documental e de governança sem quebra de contrato; não exige `major` version (recomendação `minor` ou `patch` em futuro release). Nenhuma tag ou release publicada nesta fase.
+- **Compatibilidade dos consumidores:** `AWS-001` e `AZURE-001` permanecem inalterados em seus SHAs imutáveis (`0b0aebb`, `a08183d`, `4b0f76f`).
 
 ## v0.4.0 — 2026-12-07
 
