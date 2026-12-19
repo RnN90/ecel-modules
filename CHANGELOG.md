@@ -1,8 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## v0.4.2 — 2026-12-19
 
-Formalização das decisões de segurança do **Plan 02.1** (classificação candidata `patch` — `v0.4.2`, `ADR-015`):
+Formalização das decisões de segurança do **Plan 02.1** e correção no Quality Framework (classificação `patch` conforme `ADR-015`). Nenhum contrato Terraform dos 11 módulos, arquivo HCL funcional, lockfile ou caminho de módulo foi alterado; os consumidores `AWS-001` e `AZURE-001` permanecem em seus SHAs imutáveis atuais (`0b0aebb`, `a08183d`, `4b0f76f`). Consuma sempre pelo SHA completo do commit do release, nunca pela tag.
+
+**Conformidade parcial declarada:** o gate `secrets` continua `DEFERRED` pela `RS-003` (`ECEL-FND-013`) até `2027-03-19` (UTC), com revisões intermediárias em `2027-01-19` e `2027-02-19`. O Gitleaks (`8.24.3`/`8.30.1`) permanece bloqueado; os controles compensatórios são GitHub Secret Scanning, Push Protection e revisão humana do diff. Todos os demais gates aplicáveis da fixture e dos 11 módulos passaram no job `quality` do CI.
 
 - **Quality Framework (`scripts/portable_quality.py`):** corrigido o import `rb002_guard` → `remote_scanner_guard` (preservando o comportamento fail-closed).
 - **Exceções formalizadas até `2027-03-19` (UTC), com revisões intermediárias em `2027-01-19` e `2027-02-19`:**
