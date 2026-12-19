@@ -1,12 +1,19 @@
 # Changelog
 
-## [Unreleased]
+## v0.5.0 — 2026-12-19
 
-Adoção do modelo genérico de metadata e policies (`schema_version = 2`, **Plan 02.2**) na fixture de contrato do catálogo:
+Consolidação integral da **Phase 02 — Module Engineering Framework & Lifecycle** (`Plan 02.2`, `Plan 02.3` e `Plan 02.4`), classificação **`minor`** conforme `ADR-015`. Nenhum contrato Terraform dos 11 módulos existentes, arquivo HCL funcional, lockfile ou caminho de módulo foi alterado; zero breaking changes para consumidores (`AWS-001` e `AZURE-001` permanecem em seus SHAs imutáveis atuais). Consuma sempre pelo SHA completo do commit do release, nunca pela tag.
 
-- `tests/fixtures/contract/policy/foundation.rego` e `metadata.json`: sincronizados com o `ecel-template`, adotando o perfil `module-catalog` sem `lab_id`, região cloud ou orçamento artificiais.
-- `docs/TESTING_STRATEGY.md` e `template-inventory.json`: documentada a adoção opt-in e atualizados os hashes do snapshot.
-- **Avaliação SemVer (`ADR-015`):** contratos dos 11 módulos Terraform permanecem inalterados; alteração no contrato de policy da fixture (sem impacto nos consumidores) é candidata a `minor` (ou `patch` caso considerada ajuste de validação interna). Nenhuma tag ou release publicada nesta etapa.
+**Conformidade parcial declarada:** o gate `secrets` continua `DEFERRED` pela `RS-003` (`ECEL-FND-013`) até `2027-03-19` (UTC), com revisões intermediárias em `2027-01-19` e `2027-02-19`. Os controles compensatórios são GitHub Secret Scanning, Push Protection e revisão humana do diff. Todos os demais gates aplicáveis da fixture e dos 11 módulos passaram no job `quality` do CI (`DECISION-06` e `AVD-AZU-0010` vigentes até `2027-03-19` UTC).
+
+- **Metadata Genérico e Policies (`Plan 02.2`, `schema_version = 2`):**
+  - `tests/fixtures/contract/policy/foundation.rego` e `metadata.json` sincronizados com `RnN90/ecel-template`, adotando o perfil `module-catalog` sem `lab_id`, região cloud ou orçamento artificiais.
+  - Consistência normativa sincronizada entre `RnN90/ecel#4` (`22f2238`), `RnN90/ecel-template#3` (`e62c807`) e `RnN90/ecel-modules#12` (`2dd3eca`).
+- **Module Golden Path & Lifecycle (`Plan 02.3`):**
+  - Novo [docs/MODULE_GOLDEN_PATH.md](docs/MODULE_GOLDEN_PATH.md): estrutura obrigatória/condicional, *Module Design Specification* (MDS), regra anti-monolito, padrões de contratos Terraform, onboarding e validação conceitual com `azure/aks-cluster` (sem implementação HCL).
+  - [docs/MATURITY_MODEL.md](docs/MATURITY_MODEL.md): critérios de promoção/regressão e gestão de versões/lifecycle (`ADR-015`, `moved` blocks, *state migration*, *rollback*, `DEPRECATED`).
+  - [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md): estratégia de validação em 5 níveis (Static, Contract, Composition, Cloud Integration, Enterprise Acceptance).
+- **Aceite Integrado (`Plan 02.4`):** matriz normativa cross-repo validada, regularização operacional de `RS-003` e `DECISION-06` nos consumidores (`AWS-001#8`, `AZURE-001#12`) e prontidão para a Wave 1 (pós-Phase 02).
 
 ## v0.4.2 — 2026-12-19
 

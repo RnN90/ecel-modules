@@ -6,7 +6,7 @@
 - **01.1:** Sincronização normativa em `ecel#2`, `ecel-template#1` e `ecel-modules#8` + validação em CI.
 - **01.2:** Merge coordenado, validação pós-merge e publicação da release `v0.4.1` (`2d89faf7d9dd9e06a682eaf83d0fd9b1b5409aed`).
 
-## Phase 02 — Module Engineering Framework & Lifecycle (`IN PROGRESS — CLOSING`)
+## Phase 02 — Module Engineering Framework & Lifecycle (`CLOSED — v0.5.0`)
 
 Objetivo: estabelecer fundação de engenharia reutilizável, segura, reproduzível e enterprise para a expansão independente do catálogo.
 
