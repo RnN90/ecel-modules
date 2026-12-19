@@ -1,21 +1,29 @@
-# AWS http-api-lambda
+# AWS: `http-api-lambda`
 
-HTTP API do API Gateway com uma rota autenticada por IAM (SigV4) integrada a uma função Lambda, stage com throttling e access logs.
+## Visão geral e responsabilidade
 
-- **Origem:** AWS-001, `api.tf` do root (API, integração, rota, stage, permissão e log group de acesso), homologado em ciclos reais de Deploy e Cleanup.
-- **Contrato:**
-  - Rota única `MÉTODO /caminho` com `authorization_type = AWS_IAM`, sem rota anônima, `ANY` ou `$default`.
-  - Integração `AWS_PROXY` com payload 2.0.
-  - Permissão de invocação restrita ao principal `apigateway.amazonaws.com`, à rota, ao stage e à conta de origem.
-  - Stage com auto deploy, throttling obrigatório e access logs JSON em log group com retenção de 7 dias por padrão.
-  - CORS opcional (`cors`), com origens HTTPS, métodos e headers exatos, sem credenciais do navegador. Não altera a autorização das rotas.
-- **Fora do escopo:** a função Lambda (módulo `lambda-function`), domínios customizados, autorizadores JWT e múltiplas rotas.
-- **Providers:** declara `aws >= 6.73.0, < 7.0`; o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
-- **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: contrato da rota, permissão, throttling e URL, recusa de `ANY` e de stage sem throttling e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
+Provisiona uma HTTP API (API Gateway v2) com rota única autenticada por `AWS_IAM` (SigV4), integração `AWS_PROXY` para uma função Lambda, stage com throttling obrigatório, access logs JSON e suporte opcional a CORS estrito.
 
-## Uso
+- **Responsabilidade do módulo:** API Gateway v2 HTTP API, integração Lambda, rota única autenticada, stage com throttling e access logs, log group dedicado e `aws_lambda_permission` restrita.
+- **Fora do escopo:** função Lambda (por exemplo, módulo `lambda-function`), domínios customizados, autorizadores JWT e múltiplas rotas — pertencem à composição consumidora.
 
-Referencie o módulo pelo SHA completo do commit do release aprovado, nunca por branch ou tag:
+## Arquitetura e segurança
+
+- Rota única no formato `MÉTODO /caminho` com `authorization_type = "AWS_IAM"`; recusa rotas anônimas, `ANY` ou `$default`.
+- Integração `AWS_PROXY` com `payload_format_version = "2.0"`.
+- Permissão de invocação Lambda restrita ao principal `apigateway.amazonaws.com`, ao `execution_arn`, ao `stage_name`, à rota e ao `source_account`.
+- Stage com `auto_deploy = true`, throttling obrigatório (`throttling_rate_limit` e `throttling_burst_limit`) e access logs em formato JSON.
+- CORS opcional (`cors`, `null` por padrão): valida origens HTTPS exatas, métodos e headers explícitos, sem curingas (nem parciais) e com `allow_credentials = false`, preservando a autenticação `AWS_IAM` da rota.
+- Declara `hashicorp/aws >= 6.73.0, < 7.0`; não configura `provider`, região nem credenciais.
+
+## Considerações de FinOps
+
+- Retenção do log group de access logs configurada por padrão em `7` dias (`log_retention_days`), evitando acúmulo indefinido no CloudWatch Logs.
+- Throttling obrigatório no stage protege contra picos de invocação e custos inesperados.
+
+## Contrato e uso
+
+Referencie o módulo pelo commit SHA completo de 40 caracteres associado a um release aprovado:
 
 ```hcl
 module "api" {
@@ -23,7 +31,7 @@ module "api" {
 
   name                    = "${local.prefix}-api"
   access_log_group_name   = "/aws/apigateway/${local.prefix}"
-  stage_name              = "lab"
+  stage_name              = "v1"
   route_key               = "POST /shipment-events"
   function_name           = module.function["ingest"].function_name
   function_invoke_arn     = module.function["ingest"].invoke_arn
@@ -34,9 +42,22 @@ module "api" {
 }
 ```
 
-O exemplo executável está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test` do módulo.
+- O input `tags` é opcional (`null` por padrão), compatível com consumidores que utilizam `default_tags` no provider AWS.
+- O exemplo reproduzível está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test`.
+- O `.terraform.lock.hcl` deste diretório fixa os providers usados nos testes do catálogo; o consumidor mantém seu próprio lockfile.
 
-O bloco abaixo é gerado pelo terraform-docs e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
+## Testes e maturidade
+
+- **Estado de maturidade:** `CONTRACT VALIDATED` (conforme o [Modelo de Maturidade](../../../docs/MATURITY_MODEL.md)).
+- **Testes do catálogo (`tests/contract.tftest.hcl`):** 18 runs `plan-only` com `mock_provider` (contrato da rota, permissão, throttling, URL, CORS ausente/exato, 12 validações negativas de CORS, recusa de `ANY` e stage sem throttling, e `example_basic`). Não há teste de integração cloud executado diretamente pelo catálogo.
+
+## Fonte, consumidores e histórico
+
+- **Fonte oficial da implementação:** `ecel-modules` (`modules/aws/http-api-lambda`).
+- **Consumidores conhecidos:** `ecel-aws-001-serverless-logistics` (`AWS-001`).
+- **Histórico de desenvolvimento e homologação:** extraído inicialmente de `AWS-001` (`api.tf` do root: API, integração, rota, stage, permissão e log group de acesso), onde foi homologado indiretamente em ciclos reais de Deploy e Cleanup do consumidor; evoluído na `v0.4.0` com suporte opcional a `cors`.
+
+O bloco abaixo é gerado pelo `terraform-docs` e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

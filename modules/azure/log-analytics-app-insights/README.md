@@ -1,19 +1,25 @@
-# Azure log-analytics-app-insights
+# Azure: `log-analytics-app-insights`
 
-Log Analytics workspace e Application Insights baseado nele, somente com autenticação Entra e com limites de custo.
+## Visão geral e responsabilidade
 
-- **Origem:** AZURE-001, `azurerm_log_analytics_workspace.lab` e `azurerm_application_insights.lab` do root, homologados em ciclos reais de Deploy e Cleanup.
-- **Contrato:**
-  - Local auth desabilitada no workspace e no componente (ingestão com token Entra).
-  - PerGB2018 com retenção de 30 dias, cota diária de 0,5 GB e teto de 1 GB/dia no componente por padrão.
-  - A regra Failure Anomalies e o action group que o Azure gera para o componente não são gerenciados: o consumidor mantém `features.application_insights.disable_generated_rule = false` e reconcilia esses recursos no cleanup.
-- **Fora do escopo:** role assignments de Monitoring Metrics Publisher (o principal pertence à composição), alertas e workbooks.
-- **Providers:** declara `azurerm >= 5.14.0, < 6.0`; o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
-- **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: contrato de autenticação, custos e vínculo ao workspace, recusa de cota inválida e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
+Provisiona um Log Analytics Workspace e um componente Azure Application Insights vinculado a ele, com autenticação local desabilitada (somente Microsoft Entra ID) e limites de ingestão de custo.
 
-## Uso
+- **Responsabilidade do módulo:** Log Analytics Workspace (`PerGB2018`) e Application Insights associado.
+- **Fora do escopo:** role assignments de `Monitoring Metrics Publisher` (os principais pertencem à composição), alertas e workbooks. A regra Failure Anomalies e o action group gerados automaticamente pelo Azure não são gerenciados pelo módulo (consumidores que realizam cleanup completo devem manter `features.application_insights.disable_generated_rule = false`).
 
-Referencie o módulo pelo SHA completo do commit do release aprovado, nunca por branch ou tag:
+## Arquitetura e segurança
+
+- `local_authentication_disabled = true` tanto no Log Analytics Workspace quanto no Application Insights, exigindo autenticação via Microsoft Entra ID.
+- Declara `hashicorp/azurerm >= 5.14.0, < 6.0`; não configura `provider`, região nem credenciais.
+
+## Considerações de FinOps
+
+- Retenção padrão de `30` dias (`retention_in_days`) e cota diária padrão de `0.5` GB (`daily_quota_gb`) no workspace.
+- Teto diário padrão de `1` GB/dia (`daily_data_cap_in_gb`) no Application Insights, com validações que impedem cotas ilimitadas.
+
+## Contrato e uso
+
+Referencie o módulo pelo commit SHA completo de 40 caracteres associado a um release aprovado:
 
 ```hcl
 module "monitoring" {
@@ -28,9 +34,21 @@ module "monitoring" {
 }
 ```
 
-O exemplo executável está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test` do módulo.
+- O exemplo reproduzível está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test`.
+- O `.terraform.lock.hcl` deste diretório fixa os providers usados nos testes do catálogo; o consumidor mantém seu próprio lockfile.
 
-O bloco abaixo é gerado pelo terraform-docs e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
+## Testes e maturidade
+
+- **Estado de maturidade:** `CONTRACT VALIDATED` (conforme o [Modelo de Maturidade](../../../docs/MATURITY_MODEL.md)).
+- **Testes do catálogo (`tests/contract.tftest.hcl`):** 3 runs `plan-only` com `mock_provider` (`monitoring_contract`, `reject_unbounded_quota`, `example_basic`). Não há teste de integração cloud executado diretamente pelo catálogo.
+
+## Fonte, consumidores e histórico
+
+- **Fonte oficial da implementação:** `ecel-modules` (`modules/azure/log-analytics-app-insights`).
+- **Consumidores conhecidos:** `ecel-azure-001-serverless-logistics` (`AZURE-001`).
+- **Histórico de desenvolvimento e homologação:** extraído inicialmente de `AZURE-001` (`azurerm_log_analytics_workspace.lab` e `azurerm_application_insights.lab` do root), onde foi homologado indiretamente em ciclos reais de Deploy e Cleanup do consumidor.
+
+O bloco abaixo é gerado pelo `terraform-docs` e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
