@@ -31,8 +31,8 @@
   "tests/fixtures/contract/README.md": "40412e85c8cd2ab84996de66246fc38d4ce18faa1182731956a6d9d57e668063",
   "tests/fixtures/contract/contract.tftest.hcl": "37ccb4b12de219a39c35e23c4587c81e7019279b5fa51b056559f7e1c496dc7f",
   "tests/fixtures/contract/main.tf": "1cf6b4dcf05b2dc6faee877144aa7762a5c5f418484b695568b8e01224534034",
-  "tests/fixtures/contract/metadata.json": "aa2f6cd5b35ae8cdf70bb3fe394b12aa7baa5f91582387eb73adc5649e3f4a27",
-  "tests/fixtures/contract/policy/foundation.rego": "f4c890607a57d16d1a5ad434b7d8bed9e30a556861819ad86ca5809e50563fe5",
+  "tests/fixtures/contract/metadata.json": "2ccedecd37cf30551f67d3b7078346c4da786e2b27174d62c042a0bbe72e8373",
+  "tests/fixtures/contract/policy/foundation.rego": "7127f518c3f4e9829d3be37523bef24c101457b67831aa6f6790061ac12ef300",
   "tests/fixtures/contract/variables.tf": "79b6c478526a58a9fc9da826b46e030549190c688d17ae17130ee736e1b7c958",
   "tests/fixtures/contract/versions.tf": "cb4924bb0f7e673ccc23db21ddecaa8d00eb2ca9bbe3f9b5c76f945df68f4f42"
 }

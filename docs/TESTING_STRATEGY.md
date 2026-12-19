@@ -23,10 +23,10 @@ O `ecel-modules` consome o Quality Framework oficial do ECEL distribuído a part
 ## Auditoria de Alinhamento ao Module-First Engineering
 
 1. **Dependência de credenciais no CI convencional:** o job `quality` em `.github/workflows/ci.yml` executa sem credenciais AWS/Azure, sem `id-token: write` e sem secrets. Esse modelo é preservado integralmente.
-2. **Regra de `policy` vinculada a LABs (`tests/fixtures/contract/policy/foundation.rego`):**
-   - A policy `foundation.rego` herdada do `ecel-template` exige `lab_id` (e a fixture `metadata.json` usa `cost_center: "learning"`).
-   - Em `ecel-modules`, `scripts/repository_profile.py` aplica o gate `policy` somente à fixture de contrato e marca `NOT APPLICABLE` para os módulos.
-   - **Decisão:** a fixture e a policy são preservadas intactas nesta fase para manter a paridade com o `ecel-template` e não enfraquecer gates. Uma eventual generalização de `lab_id` para metadados de catálogo ou consumidores enterprise deve ser avaliada na sincronização futura com o `ecel-template`.
+2. **Modelo genérico de metadata (`schema_version = 2`, Plan 02.2):**
+   - A policy `foundation.rego` herdada do `ecel-template` suporta os quatro perfis (`lab`, `enterprise`, `platform`, `module-catalog`) em modo *fail-closed* e sem fallbacks permissivos.
+   - Em `ecel-modules`, `tests/fixtures/contract/metadata.json` adota o perfil `module-catalog` (sem `lab_id`, `region`, `environment` ou `budget_usd` artificiais), e `scripts/repository_profile.py` segue marcando `policy` como `NOT APPLICABLE` para os módulos individuais.
+   - Consumidores legados (`AWS-001` e `AZURE-001`) preservam seus contratos e policies próprias mediante adoção **opt-in** de snapshots.
 3. **Semântica de resultados:** todos os relatórios registram fielmente `PASS`, `FAIL`, `BLOCKED`, `DEFERRED` e `N/A` conforme a evidência real executada.
 
 ## Estratégia Futura de Testes de Integração Independentes
