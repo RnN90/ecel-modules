@@ -1,10 +1,8 @@
 {
+  "schema_version": 2,
   "program": "ECEL",
-  "environment": "validation",
-  "data_classification": "synthetic",
-  "owner": "responsible-engineer",
-  "cost_center": "learning",
-  "lab_id": "FOUNDATION",
-  "budget_usd": 5,
-  "region": "sa-east-1"
+  "project_type": "module-catalog",
+  "project_id": "ecel-modules",
+  "owner": "platform-engineering",
+  "data_classification": "synthetic"
 }

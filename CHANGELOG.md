@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+Adoção do modelo genérico de metadata e policies (`schema_version = 2`, **Plan 02.2**) na fixture de contrato do catálogo:
+
+- `tests/fixtures/contract/policy/foundation.rego` e `metadata.json`: sincronizados com o `ecel-template`, adotando o perfil `module-catalog` sem `lab_id`, região cloud ou orçamento artificiais.
+- `docs/TESTING_STRATEGY.md` e `template-inventory.json`: documentada a adoção opt-in e atualizados os hashes do snapshot.
+- **Avaliação SemVer (`ADR-015`):** contratos dos 11 módulos Terraform permanecem inalterados; alteração no contrato de policy da fixture (sem impacto nos consumidores) é candidata a `minor` (ou `patch` caso considerada ajuste de validação interna). Nenhuma tag ou release publicada nesta etapa.
+
 ## v0.4.2 — 2026-12-19
 
 Formalização das decisões de segurança do **Plan 02.1** e correção no Quality Framework (classificação `patch` conforme `ADR-015`). Nenhum contrato Terraform dos 11 módulos, arquivo HCL funcional, lockfile ou caminho de módulo foi alterado; os consumidores `AWS-001` e `AZURE-001` permanecem em seus SHAs imutáveis atuais (`0b0aebb`, `a08183d`, `4b0f76f`). Consuma sempre pelo SHA completo do commit do release, nunca pela tag.
