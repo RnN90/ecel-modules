@@ -1,21 +1,24 @@
-# Azure event-grid-servicebus
+# Azure: `event-grid-servicebus`
 
-Event Grid topic (CloudEvents 1.0) entregando, por identidade gerenciada, a uma fila Service Bus, com dead-letter em Storage Account dedicada.
+## Visão geral e responsabilidade
 
-- **Origem:** AZURE-001, `terraform/modules/event-transport`, homologado em ciclos reais de Deploy e Cleanup. Nome da fila, nome da subscription e tipos de evento, antes fixos na logística, viraram inputs.
-- **Contrato:**
-  - Topic e namespace (Standard) com local auth desabilitada e TLS 1.2; topic com identidade system-assigned.
-  - Fila com lock de 1 min, 10 entregas, TTL de 1 dia e dead-letter na expiração.
-  - Identidade do topic com Azure Service Bus Data Sender na fila e Storage Blob Data Contributor na conta de dead-letter (o Event Grid recusa o escopo de container).
-  - Storage de dead-letter sem Shared Key, OAuth padrão, firewall Deny com bypass `AzureServices`.
-  - Subscription filtrada por tipo, com entrega e dead-letter por identidade e retry de 10 tentativas em 24 h; ela é criada somente depois das duas role assignments, sem esperas fixas.
-- **Fora do escopo:** publicadores e consumidores (roles EventGrid Data Sender e Service Bus Data Receiver ficam na composição).
-- **Providers:** declara `azurerm >= 5.14.0, < 6.0`; o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
-- **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: o run de escopo do dead-letter do AZURE-001, a recusa de subscription sem filtro e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
+Provisiona um transporte assíncrono de eventos composto por Event Grid Topic (CloudEvents 1.0) entregando via Managed Identity para uma fila Service Bus (Standard), com dead-letter em Storage Account dedicada.
 
-## Uso
+- **Responsabilidade do módulo:** Event Grid Topic com identidade `SystemAssigned`, Service Bus Namespace/Queue, Storage Account/Container de dead-letter, role assignments internas da identidade do topic e Event Grid Event Subscription filtrada.
+- **Fora do escopo:** role assignments de publicadores (`EventGrid Data Sender`) e consumidores (`Service Bus Data Receiver`) — pertencem à composição consumidora.
 
-Referencie o módulo pelo SHA completo do commit do release aprovado, nunca por branch ou tag:
+## Arquitetura e segurança
+
+- Event Grid Topic e Service Bus Namespace com `local_auth_enabled = false` e TLS mínimo 1.2.
+- Fila Service Bus com lock de 1 minuto, máximo de 10 entregas, TTL de 1 dia e `dead_lettering_on_message_expiration = true`.
+- Identidade `SystemAssigned` do Topic recebe `Azure Service Bus Data Sender` na fila e `Storage Blob Data Contributor` no escopo da Storage Account de dead-letter (o Event Grid recusa escopo apenas de container).
+- Storage Account de dead-letter com `shared_access_key_enabled = false`, `default_to_oauth_authentication = true` e firewall `Deny` com bypass `AzureServices`.
+- Subscription filtrada por `included_event_types`, entrega e dead-letter por identidade, retry de 10 tentativas em 24 horas e dependência explícita das duas role assignments (sem `time_sleep`).
+- Declara `hashicorp/azurerm >= 5.14.0, < 6.0`; não configura `provider`, região nem credenciais.
+
+## Contrato e uso
+
+Referencie o módulo pelo commit SHA completo de 40 caracteres associado a um release aprovado:
 
 ```hcl
 module "transport" {
@@ -24,7 +27,7 @@ module "transport" {
   name_prefix              = local.prefix
   location                 = local.location
   resource_group_name      = local.resource_group_name
-  dead_letter_account_name = "staz001dl${local.suffix}"
+  dead_letter_account_name = "stplatdl${local.suffix}"
   queue_name               = "shipments"
   subscription_name        = "shipments"
   included_event_types     = ["shipment.status.updated"]
@@ -32,9 +35,21 @@ module "transport" {
 }
 ```
 
-O exemplo executável está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test` do módulo.
+- O exemplo reproduzível está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test`.
+- O `.terraform.lock.hcl` deste diretório fixa os providers usados nos testes do catálogo; o consumidor mantém seu próprio lockfile.
 
-O bloco abaixo é gerado pelo terraform-docs e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
+## Testes e maturidade
+
+- **Estado de maturidade:** `CONTRACT VALIDATED` (conforme o [Modelo de Maturidade](../../../docs/MATURITY_MODEL.md)).
+- **Testes do catálogo (`tests/contract.tftest.hcl`):** 3 runs `plan-only` com `mock_provider` (`deadletter_role_on_dedicated_account`, `subscription_is_filtered`, `example_basic`). Não há teste de integração cloud executado diretamente pelo catálogo.
+
+## Fonte, consumidores e histórico
+
+- **Fonte oficial da implementação:** `ecel-modules` (`modules/azure/event-grid-servicebus`).
+- **Consumidores conhecidos:** `ecel-azure-001-serverless-logistics` (`AZURE-001`).
+- **Histórico de desenvolvimento e homologação:** extraído inicialmente de `AZURE-001` (`terraform/modules/event-transport`), onde foi homologado indiretamente em ciclos reais de Deploy e Cleanup do consumidor; fila, subscription e tipos de evento foram parametrizados como inputs.
+
+O bloco abaixo é gerado pelo `terraform-docs` e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

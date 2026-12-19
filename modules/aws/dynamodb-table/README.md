@@ -1,20 +1,28 @@
-# AWS dynamodb-table
+# AWS: `dynamodb-table`
 
-Tabela DynamoDB on-demand (`PAY_PER_REQUEST`) com partition key, sort key e índices secundários globais opcionais.
+## Visão geral e responsabilidade
 
-- **Origem:** AWS-001, `aws_dynamodb_table.shipments` do root, homologado em ciclos reais de Deploy e Cleanup.
-- **Contrato:**
-  - Cobrança on-demand fixa: sem capacidade provisionada nem auto scaling.
-  - Chaves declaradas com tipo validado (S, N ou B).
-  - Índices secundários globais opcionais, sem nenhum por padrão. Cada atributo de chave é declarado uma vez, com o mesmo tipo na tabela e nos índices. A projeção padrão é `KEYS_ONLY`.
-  - Criptografia em repouso padrão do DynamoDB (chave gerenciada pela AWS), como no LAB homologado.
-- **Fora do escopo:** índices secundários locais, streams, TTL, PITR e chave KMS do cliente. Entram como adição compatível quando um consumidor precisar.
-- **Providers:** declara `aws >= 6.73.0, < 7.0`; o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
-- **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: contrato com e sem sort key, com e sem índices, recusa de tipos, chaves e projeções inválidos e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
+Provisiona uma tabela Amazon DynamoDB em modo `PAY_PER_REQUEST` (on-demand) com partition key obrigatória, sort key opcional e Global Secondary Indexes (GSIs) opcionais.
 
-## Uso
+- **Responsabilidade do módulo:** definição da tabela, esquema de atributos de chave e GSIs opcionais.
+- **Fora do escopo:** Local Secondary Indexes, DynamoDB Streams, TTL, Point-in-Time Recovery (PITR) e chave KMS gerenciada pelo cliente (CMK) — podem ser avaliados como evolução compatível futura.
 
-Referencie o módulo pelo SHA completo do commit do release aprovado, nunca por branch ou tag:
+## Arquitetura e segurança
+
+- Chaves tipadas e validadas (`S`, `N` ou `B`).
+- Cada atributo de chave é declarado uma única vez, garantindo consistência de tipo entre a tabela base e eventuais GSIs.
+- Projeção padrão dos GSIs é `KEYS_ONLY`, com suporte validado a `INCLUDE` (`non_key_attributes` obrigatório) e `ALL`.
+- Criptografia em repouso padrão do serviço DynamoDB (chave gerenciada pela AWS).
+- Declara `hashicorp/aws >= 6.73.0, < 7.0`; não configura `provider`, região nem credenciais.
+
+## Considerações de FinOps
+
+- Modo de cobrança fixo em `PAY_PER_REQUEST`, evitando custo fixo de capacidade provisionada ociosa para cargas intermitentes ou iniciais.
+- Projeções de GSI limitadas por padrão (`KEYS_ONLY`) reduzem consumo de armazenamento e escrita replicada.
+
+## Contrato e uso
+
+Referencie o módulo pelo commit SHA completo de 40 caracteres associado a um release aprovado:
 
 ```hcl
 module "table" {
@@ -26,7 +34,7 @@ module "table" {
 }
 ```
 
-Índice esparso: só os itens que têm `list_pk` entram nele.
+Exemplo de índice esparso opcional (somente itens com `list_pk` entram no índice):
 
 ```hcl
   global_secondary_indexes = {
@@ -39,9 +47,22 @@ module "table" {
   }
 ```
 
-O exemplo executável está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test` do módulo.
+- O input `tags` é opcional (`null` por padrão), compatível com consumidores que utilizam `default_tags` no provider AWS.
+- O exemplo reproduzível está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test`.
+- O `.terraform.lock.hcl` deste diretório fixa os providers usados nos testes do catálogo; o consumidor mantém seu próprio lockfile.
 
-O bloco abaixo é gerado pelo terraform-docs e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
+## Testes e maturidade
+
+- **Estado de maturidade:** `CONTRACT VALIDATED` (conforme o [Modelo de Maturidade](../../../docs/MATURITY_MODEL.md)).
+- **Testes do catálogo (`tests/contract.tftest.hcl`):** 11 runs `plan-only` com `mock_provider` (tabela com/sem sort key, com/sem GSIs, recusa de tipos/chaves/projeções inválidos e `example_basic`). Não há teste de integração cloud executado diretamente pelo catálogo.
+
+## Fonte, consumidores e histórico
+
+- **Fonte oficial da implementação:** `ecel-modules` (`modules/aws/dynamodb-table`).
+- **Consumidores conhecidos:** `ecel-aws-001-serverless-logistics` (`AWS-001`).
+- **Histórico de desenvolvimento e homologação:** extraído inicialmente de `AWS-001` (`aws_dynamodb_table.shipments` do root), onde foi homologado indiretamente em ciclos reais de Deploy e Cleanup do consumidor; evoluído posteriormente na `v0.3.0` com suporte opcional a `global_secondary_indexes` e output `index_arns`.
+
+O bloco abaixo é gerado pelo `terraform-docs` e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

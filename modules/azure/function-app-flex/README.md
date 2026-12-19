@@ -1,21 +1,27 @@
-# Azure function-app-flex
+# Azure: `function-app-flex`
 
-Function App Linux no plano Flex Consumption (FC1), Python 3.13, com host storage somente por identidade gerenciada, VNet integration e publicação por OneDeploy.
+## Visão geral e responsabilidade
 
-- **Origem:** AZURE-001, `terraform/modules/flex-app`, homologado em ciclos reais de Deploy e Cleanup. O HCL dos recursos foi preservado; variáveis e outputs ganharam descrições e o arquivo foi separado nos arquivos padrão.
-- **Contrato:**
-  - Storage Account dedicada: TLS 1.2, Shared Key desabilitada, OAuth padrão, sem acesso público a blobs, firewall Deny só com a subnet informada (exceção AVD-AZU-0010 inline, com expiração, herdada da AZURE-001 ADR-003).
-  - User-assigned identity com Storage Blob Data Owner na conta; `AzureWebJobsStorage__*` por identidade e recusa de `AzureWebJobsStorage*` e `AccountKey=` em `app_settings`.
-  - Site gerenciado pelo AzAPI (`Microsoft.Web/sites@2024-11-01`): HTTPS only, TLS 1.2 no site e no SCM, FTP desabilitado, sem depuração remota, sem certificado de cliente e acesso público só com Easy Auth ou IP explícito do runner no SCM.
-  - Autenticação básica SCM e FTP desabilitada; Easy Auth opcional restrito à identidade do APIM (401 sem token).
-  - Única exceção de `ignore_changes`: `body.properties.siteConfig`, porque o GET do site devolve esses campos nulos. O consumidor confere a configuração efetiva depois do deploy.
-- **Fora do escopo:** Application Insights (módulo `log-analytics-app-insights`), subnet e VNet, roles de dados da aplicação e o pacote publicado.
-- **Providers:** declara `azurerm >= 5.14.0, < 6.0` e `azapi >= 2.14.0, < 3.0`; o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
-- **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: os cinco runs de contrato do AZURE-001 (SCM só com o runner, site privado sem IP, baseline de segurança do site, recusa de host storage por chave e de `AccountKey`) e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
+Provisiona uma Azure Function App Linux no plano Flex Consumption (`FC1`, Python 3.13) gerenciada via AzAPI, com host storage dedicado autenticado exclusivamente por Managed Identity, VNet integration, publicação OneDeploy e Easy Auth opcional.
 
-## Uso
+- **Responsabilidade do módulo:** Storage Account de runtime e container de deployment, User-Assigned Managed Identity com role `Storage Blob Data Owner`, plano Flex Consumption (`FC1`) e Function App (`Microsoft.Web/sites@2024-11-01`).
+- **Fora do escopo:** Application Insights (módulo `log-analytics-app-insights`), VNet/subnet delegada, role assignments de dados da aplicação e pacote publicado — pertencem à composição consumidora.
 
-Referencie o módulo pelo SHA completo do commit do release aprovado, nunca por branch ou tag:
+## Arquitetura e segurança
+
+- **Host Storage dedicado:** TLS 1.2, `shared_access_key_enabled = false`, `default_to_oauth_authentication = true`, sem acesso público a blobs e firewall `Deny` restrito à `subnet_id` informada (exceção `AVD-AZU-0010` com expiração em `2026-12-28` documentada inline no `main.tf`).
+- **Autenticação por identidade:** `AzureWebJobsStorage__*` via Managed Identity; validações explícitas recusam `AzureWebJobsStorage*` ou `AccountKey=` em `app_settings`.
+- **Hardening do site:** HTTPS only, TLS 1.2 no site e no SCM, FTP e autenticação básica SCM/FTP desabilitados, sem depuração remota, sem certificado de cliente, e acesso público permitido apenas com Easy Auth (`apim_auth`) ou IP explícito do runner (`scm_allowed_ip`).
+- **`ignore_changes` justificado:** apenas `body.properties.siteConfig`, pois o GET da API retorna esses campos nulos.
+- Declara `hashicorp/azurerm >= 5.14.0, < 6.0` e `Azure/azapi >= 2.14.0, < 3.0`; não configura `provider`, região nem credenciais.
+
+## Considerações de FinOps
+
+- Plano Flex Consumption (`FC1`) com limite explícito de escala máxima (`max_instances`).
+
+## Contrato e uso
+
+Referencie o módulo pelo commit SHA completo de 40 caracteres associado a um release aprovado:
 
 ```hcl
 module "ingestion" {
@@ -24,7 +30,7 @@ module "ingestion" {
   name                                   = "${local.prefix}-in"
   resource_group_name                    = local.resource_group_name
   location                               = local.location
-  storage_name                           = "staz001in${local.suffix}"
+  storage_name                           = "stplatin${local.suffix}"
   subnet_id                              = var.workload_subnet_id
   application_insights_connection_string = module.monitoring.connection_string
   max_instances                          = var.max_instances_per_app
@@ -33,9 +39,21 @@ module "ingestion" {
 }
 ```
 
-O exemplo executável está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test` do módulo.
+- O exemplo reproduzível está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test`.
+- O `.terraform.lock.hcl` deste diretório fixa os providers usados nos testes do catálogo; o consumidor mantém seu próprio lockfile.
 
-O bloco abaixo é gerado pelo terraform-docs e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
+## Testes e maturidade
+
+- **Estado de maturidade:** `CONTRACT VALIDATED` (conforme o [Modelo de Maturidade](../../../docs/MATURITY_MODEL.md)).
+- **Testes do catálogo (`tests/contract.tftest.hcl`):** 6 runs `plan-only` com `mock_provider` (`consumer_scm_only_runner`, `without_runner_ip_stays_private`, `site_security_baseline`, `key_based_host_storage_is_refused`, `account_key_in_any_setting_is_refused`, `example_basic`). Não há teste de integração cloud executado diretamente pelo catálogo.
+
+## Fonte, consumidores e histórico
+
+- **Fonte oficial da implementação:** `ecel-modules` (`modules/azure/function-app-flex`).
+- **Consumidores conhecidos:** `ecel-azure-001-serverless-logistics` (`AZURE-001`, 3 instâncias: `ingestion`, `consumer`, `query`).
+- **Histórico de desenvolvimento e homologação:** extraído inicialmente de `AZURE-001` (`terraform/modules/flex-app`), onde foi homologado indiretamente em ciclos reais de Deploy e Cleanup do consumidor; o HCL dos recursos e endereços foram preservados para compatibilidade retroativa.
+
+O bloco abaixo é gerado pelo `terraform-docs` e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

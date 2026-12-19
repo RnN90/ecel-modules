@@ -1,25 +1,28 @@
-# AWS lambda-function
+# AWS: `lambda-function`
 
-Função Lambda com role de execução própria, permissions boundary obrigatória, política inline mínima e log group dedicado.
+## Visão geral e responsabilidade
 
-- **Origem:** AWS-001, recursos `aws_cloudwatch_log_group.function`, `aws_iam_role.function`, `aws_iam_role_policy.function` e `aws_lambda_function.handler` do root, homologados em ciclos reais de Deploy e Cleanup. O HCL dos recursos foi preservado; só os valores do LAB viraram inputs.
-- **Contrato:**
-  - Role com `permissions_boundary` obrigatória, path informado e confiança somente em `lambda.amazonaws.com`.
-  - Política inline `runtime`: logs apenas no próprio log group, X-Ray com `aws:RequestedRegion` restrito à região e as permissões declaradas pelo consumidor, sempre Allow, com ações sem curinga e recurso explícito.
-  - Tracing X-Ray ativo, concorrência reservada obrigatória, timeout e memória validados.
-  - Log group `/aws/lambda/<name>` com retenção de 7 dias por padrão; a função depende da política, para nascer com permissão de log.
-- **Fora do escopo:** pacote da aplicação, triggers (event source mappings, permissões de invocação) e recursos de dados. Ficam na composição ou em outros módulos.
-- **Providers:** declara `aws >= 6.73.0, < 7.0`; o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
-- **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: contrato de role, política e função, recusa de curingas e de boundary inválida e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
-- **Pacote do exemplo:** `examples/basic/package/handlers.zip` é um stub sintético de 164 bytes, sem dependências nem código da aplicação. Ele contém só `handlers.py`, versionado ao lado, e é gerado de forma determinística (data fixa, modo 0644, sem compressão). Para regenerar dentro de `examples/basic/package/`:
+Provisiona uma função AWS Lambda com IAM role de execução dedicada, `permissions_boundary` obrigatória, política inline mínima (`Least Privilege`), tracing X-Ray e CloudWatch Log Group dedicado.
 
-  ```sh
-  python3 -I -c 'import zipfile; i = zipfile.ZipInfo("handlers.py", (1980, 1, 1, 0, 0, 0)); i.external_attr = 0o644 << 16; z = zipfile.ZipFile("handlers.zip", "w"); z.writestr(i, open("handlers.py", "rb").read()); z.close()'
-  ```
+- **Responsabilidade do módulo:** log group `/aws/lambda/<name>`, IAM role com trust policy restrita a `lambda.amazonaws.com` e boundary obrigatória, política inline mínima e função Lambda.
+- **Fora do escopo:** empacotamento da aplicação, event source mappings, permissões de invocação externas (ex.: API Gateway) e recursos de dados — pertencem à composição consumidora ou a outros módulos.
 
-## Uso
+## Arquitetura e segurança
 
-Referencie o módulo pelo SHA completo do commit do release aprovado, nunca por branch ou tag:
+- IAM Role exige `permissions_boundary_arn` e `role_path` explícitos.
+- Política inline `runtime` concede apenas: escrita de logs no próprio log group, X-Ray restrito à `region` informada (`aws:RequestedRegion`) e os `policy_statements` declarados pelo consumidor (validados contra ações com curinga e recursos `*`).
+- A função declara dependência explícita da política inline para nascer com permissão de logging.
+- Tracing X-Ray ativo (`Active`) e `reserved_concurrent_executions` obrigatório.
+- Declara `hashicorp/aws >= 6.73.0, < 7.0`; não configura `provider`, região nem credenciais.
+
+## Considerações de FinOps
+
+- `reserved_concurrent_executions` obrigatório e `timeout_seconds` / `memory_size` validados limitam o consumo máximo concorrente e a duração por execução.
+- Log group com retenção padrão de `7` dias (`log_retention_days`).
+
+## Contrato e uso
+
+Referencie o módulo pelo commit SHA completo de 40 caracteres associado a um release aprovado:
 
 ```hcl
 module "function" {
@@ -27,9 +30,9 @@ module "function" {
   for_each = local.handlers
 
   name                           = "${local.prefix}-${each.key}"
-  role_path                      = "/ecel/aws-001/"
+  role_path                      = "/platform/workload/"
   permissions_boundary_arn       = var.boundary_arn
-  region                         = local.profile.region
+  region                         = var.region
   handler                        = "handlers.${each.key}"
   package_path                   = var.package_path
   timeout_seconds                = local.timeout
@@ -39,9 +42,28 @@ module "function" {
 }
 ```
 
-O exemplo executável está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test` do módulo.
+- O input `tags` é opcional (`null` por padrão), compatível com consumidores que utilizam `default_tags` no provider AWS.
+- O exemplo reproduzível está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test`.
+- **Pacote sintético do exemplo:** `examples/basic/package/handlers.zip` é um stub sintético de 164 bytes (contendo apenas `handlers.py`), gerado deterministicamente (data fixa, modo `0644`, sem compressão). Para regenerar dentro de `examples/basic/package/`:
 
-O bloco abaixo é gerado pelo terraform-docs e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
+  ```sh
+  python3 -I -c 'import zipfile; i = zipfile.ZipInfo("handlers.py", (1980, 1, 1, 0, 0, 0)); i.external_attr = 0o644 << 16; z = zipfile.ZipFile("handlers.zip", "w"); z.writestr(i, open("handlers.py", "rb").read()); z.close()'
+  ```
+
+- O `.terraform.lock.hcl` deste diretório fixa os providers usados nos testes do catálogo; o consumidor mantém seu próprio lockfile.
+
+## Testes e maturidade
+
+- **Estado de maturidade:** `CONTRACT VALIDATED` (conforme o [Modelo de Maturidade](../../../docs/MATURITY_MODEL.md)).
+- **Testes do catálogo (`tests/contract.tftest.hcl`):** 6 runs `plan-only` com `mock_provider` (`function_contract`, `policy_is_least_privilege`, `reject_wildcard_permission`, `reject_wildcard_resource`, `reject_missing_boundary`, `example_basic`). Não há teste de integração cloud executado diretamente pelo catálogo.
+
+## Fonte, consumidores e histórico
+
+- **Fonte oficial da implementação:** `ecel-modules` (`modules/aws/lambda-function`).
+- **Consumidores conhecidos:** `ecel-aws-001-serverless-logistics` (`AWS-001`).
+- **Histórico de desenvolvimento e homologação:** extraído inicialmente de `AWS-001` (recursos `aws_cloudwatch_log_group.function`, `aws_iam_role.function`, `aws_iam_role_policy.function` e `aws_lambda_function.handler` do root), onde foi homologado indiretamente em ciclos reais de Deploy e Cleanup do consumidor.
+
+O bloco abaixo é gerado pelo `terraform-docs` e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

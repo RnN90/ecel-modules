@@ -1,41 +1,54 @@
-# AWS work-queue
+# AWS: `work-queue`
 
-Fila SQS standard de trabalho com DLQ dedicada, para um consumidor Lambda com batching window zero.
+## Visão geral e responsabilidade
 
-- **Origem:** extraído sem alteração do AWS-001 (`terraform/modules/work-queue`), homologado em ciclos reais de Deploy e Cleanup.
-- **Contrato:**
-  - SSE gerenciado pelo SQS nas duas filas.
-  - Redrive para a DLQ após 5 recebimentos.
-  - A DLQ aceita redrive somente da fila de origem (`byQueue`).
-  - Visibilidade de `max(60, 6 × consumer_timeout_seconds)` segundos.
-  - Retenção de 1 dia na fila e de 4 dias na DLQ.
-- **Fora do escopo:**
-  - policies de recurso (quem envia para a fila);
-  - event source mapping;
-  - alarmes;
-  - DLQs de entrega de outros serviços.
-  
-  Esses itens pertencem à composição do LAB.
-- **Providers:** o módulo declara `aws >= 6.73.0, < 7.0` e não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa o provider usado pelos testes do catálogo; o consumidor usa o próprio lockfile.
-- **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock (contrato, nome e timeout inválidos e o exemplo). Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
+Provisiona uma fila Amazon SQS standard de processamento com Dead-Letter Queue (DLQ) dedicada, voltada a consumidores com processamento assíncrono (como funções Lambda com batching window zero).
 
-## Uso
+- **Responsabilidade do módulo:** fila principal SQS standard, DLQ dedicada, `redrive_policy` e `redrive_allow_policy` restrita à fila de origem.
+- **Fora do escopo:** queue policies de envio/recebimento, event source mappings, alarmes de DLQ e DLQs de entrega de outros serviços — pertencem à composição consumidora.
 
-Referencie o módulo pelo SHA completo do commit do release aprovado, nunca por branch ou tag:
+## Arquitetura e segurança
+
+- Criptografia Server-Side Encryption (SSE) gerenciada pelo SQS habilitada tanto na fila principal quanto na DLQ.
+- Redrive para a DLQ configurado após `5` recebimentos (`maxReceiveCount = 5`).
+- `redrive_allow_policy` na DLQ restrita à fila de origem (`redrivePermission = "byQueue"`).
+- `visibility_timeout_seconds` calculado como `max(60, 6 × consumer_timeout_seconds)`.
+- Declara `hashicorp/aws >= 6.73.0, < 7.0`; não configura `provider`, região nem credenciais.
+
+## Considerações de FinOps
+
+- Retenção de mensagens configurada em 1 dia (`86400` s) na fila principal e 4 dias (`345600` s) na DLQ, limitando armazenamento residual.
+
+## Contrato e uso
+
+Referencie o módulo pelo commit SHA completo de 40 caracteres associado a um release aprovado:
 
 ```hcl
 module "queue" {
   source = "git::https://github.com/RnN90/ecel-modules.git//modules/aws/work-queue?ref=<sha-de-40-caracteres>"
 
-  name                     = "ecel-aws-001-lab-work"
+  name                     = "${local.prefix}-work"
   consumer_timeout_seconds = 5
   tags                     = local.tags
 }
 ```
 
-O exemplo executável está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test` do módulo.
+- Diferentemente dos demais módulos AWS do catálogo, `tags` é obrigatório neste módulo (contrato preservado integralmente para compatibilidade retroativa).
+- O exemplo reproduzível está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test`.
+- O `.terraform.lock.hcl` deste diretório fixa os providers usados nos testes do catálogo; o consumidor mantém seu próprio lockfile.
 
-O bloco abaixo é gerado pelo terraform-docs e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
+## Testes e maturidade
+
+- **Estado de maturidade:** `CONTRACT VALIDATED` (conforme o [Modelo de Maturidade](../../../docs/MATURITY_MODEL.md)).
+- **Testes do catálogo (`tests/contract.tftest.hcl`):** 4 runs `plan-only` com `mock_provider` (`queue_contract`, `queue_reject_bad_name`, `queue_reject_bad_timeout`, `example_basic`). Não há teste de integração cloud executado diretamente pelo catálogo.
+
+## Fonte, consumidores e histórico
+
+- **Fonte oficial da implementação:** `ecel-modules` (`modules/aws/work-queue`).
+- **Consumidores conhecidos:** `ecel-aws-001-serverless-logistics` (`AWS-001`).
+- **Histórico de desenvolvimento e homologação:** extraído na `v0.1.0` sem alteração de HCL de `AWS-001` (`terraform/modules/work-queue`), onde foi homologado indiretamente em ciclos reais de Deploy e Cleanup do consumidor.
+
+O bloco abaixo é gerado pelo `terraform-docs` e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

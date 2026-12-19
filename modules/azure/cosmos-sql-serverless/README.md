@@ -1,19 +1,27 @@
-# Azure cosmos-sql-serverless
+# Azure: `cosmos-sql-serverless`
 
-Conta Cosmos DB for NoSQL serverless restrita a uma subnet, com database, container e roles de dados de escrita e de metadata.
+## Visão geral e responsabilidade
 
-- **Origem:** AZURE-001, `terraform/modules/shipment-store`, homologado em ciclos reais de Deploy e Cleanup. Database, container, partition key e nome da role de escrita, antes fixos na logística, viraram inputs.
-- **Contrato:**
-  - Local auth e escrita de metadata por chave desabilitadas; TLS 1.2; consistência Session; região única sem zona redundante.
-  - Rede: filtro de VNet com a subnet informada e sem bypass de serviços Azure.
-  - Roles customizadas: escrita (ler, criar e substituir itens, sem delete) e somente leitura de metadata, atribuíveis só na conta.
-- **Fora do escopo:** as role assignments (o principal pertence à composição), backup e multi-região.
-- **Providers:** declara `azurerm >= 5.14.0, < 6.0`; o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
-- **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: o run de local auth do AZURE-001, rede e roles e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
+Provisiona uma conta Azure Cosmos DB for NoSQL em modo Serverless restrita a uma subnet via VNet filter, com local auth desabilitada, SQL database, container e custom data-plane role definitions (escrita sem delete e leitura de metadata).
 
-## Uso
+- **Responsabilidade do módulo:** conta Cosmos DB Serverless, database SQL, container e definições de roles customizadas de data plane (`writer` e `metadata`).
+- **Fora do escopo:** role assignments (os principais pertencem à composição consumidora), políticas de backup customizadas e replicação multi-região.
 
-Referencie o módulo pelo SHA completo do commit do release aprovado, nunca por branch ou tag:
+## Arquitetura e segurança
+
+- `local_authentication_disabled = true` e `access_key_metadata_writes_enabled = false`.
+- TLS mínimo 1.2, consistência `Session` e região única sem redundância de zona.
+- Isolamento de rede: `is_virtual_network_filter_enabled = true` restrito à `subnet_id` informada e sem bypass de serviços Azure (`network_acl_bypass_for_azure_services = false`).
+- Roles customizadas atribuíveis no escopo da conta: escrita de dados (leitura, criação e substituição de itens, sem exclusão) e leitura de metadata.
+- Declara `hashicorp/azurerm >= 5.14.0, < 6.0`; não configura `provider`, região nem credenciais.
+
+## Considerações de FinOps
+
+- Capacidade `EnableServerless` em região única sem redundância de zona, evitando custo fixo de RU/s provisionados para cargas variáveis.
+
+## Contrato e uso
+
+Referencie o módulo pelo commit SHA completo de 40 caracteres associado a um release aprovado:
 
 ```hcl
 module "shipments" {
@@ -31,9 +39,21 @@ module "shipments" {
 }
 ```
 
-O exemplo executável está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test` do módulo.
+- O exemplo reproduzível está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test`.
+- O `.terraform.lock.hcl` deste diretório fixa os providers usados nos testes do catálogo; o consumidor mantém seu próprio lockfile.
 
-O bloco abaixo é gerado pelo terraform-docs e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
+## Testes e maturidade
+
+- **Estado de maturidade:** `CONTRACT VALIDATED` (conforme o [Modelo de Maturidade](../../../docs/MATURITY_MODEL.md)).
+- **Testes do catálogo (`tests/contract.tftest.hcl`):** 3 runs `plan-only` com `mock_provider` (`cosmos_local_auth_disabled`, `network_and_roles_contract`, `example_basic`). Não há teste de integração cloud executado diretamente pelo catálogo.
+
+## Fonte, consumidores e histórico
+
+- **Fonte oficial da implementação:** `ecel-modules` (`modules/azure/cosmos-sql-serverless`).
+- **Consumidores conhecidos:** `ecel-azure-001-serverless-logistics` (`AZURE-001`).
+- **Histórico de desenvolvimento e homologação:** extraído inicialmente de `AZURE-001` (`terraform/modules/shipment-store`), onde foi homologado indiretamente em ciclos reais de Deploy e Cleanup do consumidor; database, container, partition key e nome da role de escrita foram parametrizados como inputs.
+
+O bloco abaixo é gerado pelo `terraform-docs` e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

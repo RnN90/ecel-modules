@@ -1,19 +1,26 @@
-# Azure apim-consumption-api
+# Azure: `apim-consumption-api`
 
-API Management Consumption com identidade gerenciada e uma API HTTPS de operação única, protegida por policy do consumidor.
+## Visão geral e responsabilidade
 
-- **Origem:** AZURE-001, `api.tf` do root, homologado em ciclos reais de Deploy e Cleanup, incluindo a correção de concorrência (412) e o nome por ciclo.
-- **Contrato:**
-  - Nome `<prefixo>-api-<8 hex>` derivado do UUID de `terraform_data.cycle`, estável durante o ciclo: o soft delete do ciclo anterior não bloqueia o create, sem purge. O consumidor desativa `purge_soft_delete_on_destroy` e `recover_soft_deleted` no provider.
-  - API somente HTTPS, sem subscription key; o acesso é controlado pela policy recebida em `policy_xml`.
-  - A operação depende da policy: as duas nunca são criadas ou excluídas em paralelo (o APIM recusa com 412), sem retries nem esperas.
-- **Fora do escopo:** o conteúdo da policy, a aplicação Entra e o backend.
-- **Providers:** declara `azurerm >= 5.14.0, < 6.0` (e o `terraform_data` embutido); o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
-- **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: contrato do APIM, da API e da policy, recusa de backend HTTP e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
+Provisiona um Azure API Management no tier Consumption com Managed Identity e uma API HTTPS de operação única protegida por policy XML definida pelo consumidor.
 
-## Uso
+- **Responsabilidade do módulo:** `terraform_data.cycle` para nome estável por ciclo, instância APIM Consumption, API HTTPS, operação única e policy XML com serialização explícita entre policy e operação.
+- **Fora do escopo:** conteúdo da policy XML, aplicação Microsoft Entra ID, backend HTTP/HTTPS e role assignments — pertencem à composição consumidora.
 
-Referencie o módulo pelo SHA completo do commit do release aprovado, nunca por branch ou tag:
+## Arquitetura e segurança
+
+- Nome `<prefixo>-api-<8 hex>` derivado do UUID de `terraform_data.cycle`, estável durante o ciclo para evitar conflito com soft delete de ciclos anteriores (o consumidor deve configurar `purge_soft_delete_on_destroy = false` / `recover_soft_deleted = false` no provider `azurerm` quando aplicável).
+- API somente HTTPS (`protocols = ["https"]`), sem subscription key obrigatória (`subscription_required = false`); o controle de acesso é definido pela `policy_xml` recebida.
+- Serialização explícita: a operação declara dependência da policy para evitar criação ou exclusão paralela (erro HTTP 412 do APIM), sem `time_sleep` nem retries.
+- Declara `hashicorp/azurerm >= 5.14.0, < 6.0` (e `terraform_data` embutido); não configura `provider`, região nem credenciais.
+
+## Considerações de FinOps
+
+- Tier `Consumption_0` (serverless por execução), sem custo fixo de instâncias dedicadas.
+
+## Contrato e uso
+
+Referencie o módulo pelo commit SHA completo de 40 caracteres associado a um release aprovado:
 
 ```hcl
 module "api" {
@@ -23,7 +30,7 @@ module "api" {
   name_prefix         = local.prefix
   location            = local.location
   resource_group_name = local.resource_group_name
-  publisher_name      = "ECEL"
+  publisher_name      = "Platform Engineering"
   publisher_email     = var.owner_email
   backend_url         = "https://${module.ingestion.hostname}/api"
   policy_xml          = templatefile("${path.module}/policy.xml.tftpl", { ... })
@@ -33,9 +40,21 @@ module "api" {
 }
 ```
 
-O exemplo executável está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test` do módulo.
+- O exemplo reproduzível está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test`.
+- O `.terraform.lock.hcl` deste diretório fixa os providers usados nos testes do catálogo; o consumidor mantém seu próprio lockfile.
 
-O bloco abaixo é gerado pelo terraform-docs e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
+## Testes e maturidade
+
+- **Estado de maturidade:** `CONTRACT VALIDATED` (conforme o [Modelo de Maturidade](../../../docs/MATURITY_MODEL.md)).
+- **Testes do catálogo (`tests/contract.tftest.hcl`):** 3 runs `plan-only` com `mock_provider` (`apim_contract`, `reject_plain_http_backend`, `example_basic`). Não há teste de integração cloud executado diretamente pelo catálogo.
+
+## Fonte, consumidores e histórico
+
+- **Fonte oficial da implementação:** `ecel-modules` (`modules/azure/apim-consumption-api`).
+- **Consumidores conhecidos:** `ecel-azure-001-serverless-logistics` (`AZURE-001`).
+- **Histórico de desenvolvimento e homologação:** extraído inicialmente de `AZURE-001` (`api.tf` do root), onde foi homologado indiretamente em ciclos reais de Deploy e Cleanup (incluindo a correção de concorrência 412 e nomeação por ciclo).
+
+O bloco abaixo é gerado pelo `terraform-docs` e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

@@ -1,19 +1,23 @@
-# AWS eventbridge-sqs-route
+# AWS: `eventbridge-sqs-route`
 
-Event bus customizado com uma regra filtrada que entrega a uma fila SQS existente, com retry limitado e DLQ de entrega própria.
+## Visão geral e responsabilidade
 
-- **Origem:** AWS-001, `main.tf` do root (bus, regra, DLQ de entrega, policies das filas e target), homologado em ciclos reais de Deploy e Cleanup.
-- **Contrato:**
-  - Regra filtrada por `source` e `detail-type` (listas não vazias).
-  - Target com `maximum_retry_attempts` 5 e idade máxima de 3600 s por padrão e DLQ de entrega dedicada, com SSE e retenção de 4 dias.
-  - Policies das filas de destino e DLQ com `sqs:SendMessage` somente para `events.amazonaws.com` e somente com `aws:SourceArn` da regra; o target depende delas.
-- **Fora do escopo:** a fila de destino (por exemplo o módulo `work-queue`), publicadores e alarmes.
-- **Providers:** declara `aws >= 6.73.0, < 7.0`; o módulo não configura provider, região nem credenciais. O `.terraform.lock.hcl` deste diretório fixa os providers usados pelos testes do catálogo; o consumidor usa o próprio lockfile.
-- **Testes:** `tests/contract.tftest.hcl`, plan-only com provider mock: contrato de retry, DLQ, filtro e policies, recusa de regra sem filtro e o exemplo. Não há teste de integração cloud no catálogo; a integração é comprovada pelo ciclo de Deploy e Cleanup do LAB consumidor.
+Provisiona um Event Bus customizado no Amazon EventBridge com regra filtrada para roteamento a uma fila SQS existente, incluindo políticas de fila restritas, política de retry limitada e DLQ de entrega dedicada.
 
-## Uso
+- **Responsabilidade do módulo:** event bus, regra filtrada, DLQ de entrega com SSE, queue policies restritas (para a fila de destino e DLQ de entrega) e target EventBridge.
+- **Fora do escopo:** fila SQS de destino (por exemplo, provisionada pelo módulo `work-queue`), publicadores de eventos e alarmes de DLQ — pertencem à composição consumidora.
 
-Referencie o módulo pelo SHA completo do commit do release aprovado, nunca por branch ou tag:
+## Arquitetura e segurança
+
+- Regra filtrada obrigatoriamente por `event_sources` (`source`) e `detail_types` (`detail-type`), recusando listas vazias.
+- Target configurado com `maximum_retry_attempts = 5` e `maximum_event_age_seconds = 3600` por padrão, direcionando falhas para a DLQ de entrega dedicada.
+- DLQ de entrega com criptografia SSE gerenciada pelo SQS (`sqs_managed_sse_enabled = true`) e retenção padrão de 4 dias (`345600` segundos).
+- Queue policies das filas de destino e DLQ permitem `sqs:SendMessage` exclusivamente ao principal `events.amazonaws.com` com condição `aws:SourceArn` restrita ao ARN da regra; o target declara dependência explícita dessas policies.
+- Declara `hashicorp/aws >= 6.73.0, < 7.0`; não configura `provider`, região nem credenciais.
+
+## Contrato e uso
+
+Referencie o módulo pelo commit SHA completo de 40 caracteres associado a um release aprovado:
 
 ```hcl
 module "events" {
@@ -28,9 +32,22 @@ module "events" {
 }
 ```
 
-O exemplo executável está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test` do módulo.
+- O input `tags` é opcional (`null` por padrão), compatível com consumidores que utilizam `default_tags` no provider AWS.
+- O exemplo reproduzível está em [`examples/basic`](examples/basic/main.tf) e é planejado pelo `terraform test`.
+- O `.terraform.lock.hcl` deste diretório fixa os providers usados nos testes do catálogo; o consumidor mantém seu próprio lockfile.
 
-O bloco abaixo é gerado pelo terraform-docs e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
+## Testes e maturidade
+
+- **Estado de maturidade:** `CONTRACT VALIDATED` (conforme o [Modelo de Maturidade](../../../docs/MATURITY_MODEL.md)).
+- **Testes do catálogo (`tests/contract.tftest.hcl`):** 4 runs `plan-only` com `mock_provider` (`route_contract`, `queue_policies_are_scoped_to_the_rule`, `reject_unfiltered_rule`, `example_basic`). Não há teste de integração cloud executado diretamente pelo catálogo.
+
+## Fonte, consumidores e histórico
+
+- **Fonte oficial da implementação:** `ecel-modules` (`modules/aws/eventbridge-sqs-route`).
+- **Consumidores conhecidos:** `ecel-aws-001-serverless-logistics` (`AWS-001`).
+- **Histórico de desenvolvimento e homologação:** extraído inicialmente de `AWS-001` (`main.tf` do root: bus, regra, DLQ de entrega, policies das filas e target), onde foi homologado indiretamente em ciclos reais de Deploy e Cleanup do consumidor.
+
+O bloco abaixo é gerado pelo `terraform-docs` e verificado pelo gate `documentation`. Ele permanece no idioma emitido pela ferramenta e não deve ser editado manualmente.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
