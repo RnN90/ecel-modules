@@ -2,34 +2,16 @@
 
 ## Visão
 
-Evoluir o `ecel-modules` de um repositório de extração reativa (*Incremental Shared Modules*) para um **catálogo independente de módulos Terraform de padrão enterprise** sob a estratégia **Module-First Engineering**, com roadmap, governança, contratos, testes, documentação, versionamento e lifecycle próprios.
+Catálogo independente de módulos Terraform de padrão enterprise do projeto **Enterprise Cloud Engineering Labs (ECEL)** sob a estratégia **Module-First Engineering**, com roadmap, governança, contratos, testes, documentação, versionamento e lifecycle próprios.
 
-## Posicionamento Estratégico
+## Histórico de Fases
 
-- **Estratégia anterior:** *Incremental Shared Modules* (ARCH-REPO), na qual módulos nasciam exclusivamente a partir de implementações homologadas nos LABs.
-- **Nova estratégia:** **Module-First Engineering**. Os módulos nascem preferencialmente no `ecel-modules`, orientados por capacidades tecnológicas, necessidades arquiteturais e benefícios concretos de reúso, segurança, governança e manutenção, sem exigir a implementação prévia de um LAB consumidor.
-- **Consumidores-alvo:** LABs educacionais AWS, Azure e multicloud; projetos enterprise do ECEL; AI Gateway Enterprise Platform; Internal Developer Platforms (IDPs); projetos de Kubernetes e Microservices; projetos futuros de Cloud Engineering e AI Engineering; e consumidores externos.
+- **Phase 01 (01, 01.1 e 01.2) — CONCLUÍDA (`PASS / CLOSED`):** Realinhamento estratégico para **Module-First Engineering**, sincronização normativa de `RnN90/ecel` (`a9d653c`), `RnN90/ecel-template` (`d0d52ad`) e `RnN90/ecel-modules` (`2d89faf`), padronização documental dos 11 módulos existentes (6 AWS, 5 Azure) e publicação da release `v0.4.1` (`patch`, `ADR-015`).
+- **Phase 02 — EM PLANEJAMENTO:** *Module Engineering Framework & Lifecycle* — regularização das exceções de segurança (`28/12/2026`), modelo genérico de metadata, Module Golden Path, evolução do Module Lifecycle, estratégia de testes independentes em 5 níveis e preparação da Onda 1 de expansão tecnológica.
 
-## Princípios Arquiteturais
+## Posicionamento e Princípios
 
-1. Module-First Development
-2. Infrastructure as Code Reusability
-3. Infrastructure as a Platform Product
-4. Single Source of Truth
-5. Secure by Design
-6. Least Privilege
-7. Backward Compatibility
-8. Consumer Independence
-9. Immutable Consumption
-10. Reproducibility
-11. Composable Architecture
-12. Independent Module Lifecycle
-13. Quality Gates fail-closed
-
-## Restrições de Governança e Segurança
-
-- Versionamento do repositório inteiro via SemVer (`ADR-015`) e consumo imutável por commit SHA completo de 40 caracteres.
-- Proibição de criação indiscriminada de módulos ou abstrações monolíticas sem benefício técnico.
-- Separação estrita entre responsabilidades do módulo (capacidade tecnológica) e composição do consumidor (root module, providers, backends, identidade e autorizações entre capacidades).
-- Política de documentação PT-BR com terminologia técnica em inglês (`LANGUAGE_POLICY.md`).
-- Sincronização da governança central (`RnN90/ecel` e `RnN90/ecel-template`) dependente de aprovação externa antes de execução nos respectivos repositórios.
+- **Estratégia oficial:** **Module-First Engineering** (formalizada em `RnN90/ecel`, `RnN90/ecel-template` e `RnN90/ecel-modules`).
+- **Princípios arquiteturais:** Module-First Development, Infrastructure as Code Reusability, Infrastructure as a Platform Product, Single Source of Truth, Secure by Design, Least Privilege, Backward Compatibility, Consumer Independence, Immutable Consumption, Reproducibility, Composable Architecture, Independent Module Lifecycle e Quality Gates fail-closed.
+- **Versionamento (`ADR-015`):** SemVer por repositório e consumo imutável por commit SHA completo de 40 caracteres.
+- **Política de documentação:** PT-BR com terminologia técnica em inglês (`LANGUAGE_POLICY.md`).

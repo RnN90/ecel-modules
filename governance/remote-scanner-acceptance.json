@@ -2,13 +2,17 @@
   "schema": 1,
   "decision": "DECISION-06",
   "status": "APPROVED_WITH_CONDITIONS",
-  "approved_on": "2026-12-05",
-  "expires_on": "2026-12-28",
+  "approved_on": "2026-12-19",
+  "expires_on": "2027-03-19",
+  "intermediate_reviews": [
+    "2027-01-19",
+    "2027-02-19"
+  ],
   "enforcement_cutoff": "Recusa a partir de expires_on (fronteira de data UTC), como a RS-001",
   "auto_renew": false,
   "fixed_or_eliminated": false,
   "scan_exit_codes_must_remain_raw": true,
-  "scope_extension": "Extensão de escopo da DECISION-06 (AWS-001, aprovada em 2026-12-01) ao catálogo ecel-modules, autorizada pelo owner em 2026-12-05 para validar e publicar módulos sem depender de LABs consumidores. Mesmas versões, condições, validade e revogação; nenhuma permissão ou credencial nova. O registro do AWS-001 não é alterado.",
+  "scope_extension": "Aceitação temporária da DECISION-06 formalizada em 2026-12-19 até 2027-03-19 (UTC), com revisões em 2027-01-19 e 2027-02-19, restrita aos 9 CVEs analisados em 02.1-SECURITY-ASSESSMENT.md para opa 1.23.0, terraform-docs 0.25.1, tflint 0.66.0 e trivy 0.77.0. Não abrange novos CVEs, novos artefatos ou novas versões.",
   "scope": {
     "repository_binding": "governance/repository.json (owner, name, repository_id)",
     "job": "quality",
@@ -26,7 +30,7 @@
   "residual_risk": "Binários com vulnerabilidades conhecidas processam conteúdo do repositório. Um scanner comprometido pode afetar o runner efêmero ou falsificar o próprio resultado. A revisão humana do plan não substitui a análise automatizada.",
   "revocation": "Remover este registro ou registrar stop_flags.owner_suspended=true: os gates voltam a BLOCKED.",
   "upstream_review": {
-    "checked_at": "2026-12-05T15:17:14+00:00",
+    "checked_at": "2026-12-19T17:35:00+00:00",
     "latest_versions": {
       "tflint": "0.66.0",
       "trivy": "0.77.0"
@@ -36,7 +40,7 @@
       "https://github.com/aquasecurity/trivy/releases"
     ],
     "maximum_age_hours": 24,
-    "finding": "Revisão de 05/12/2026 15:17Z (releases e security advisories oficiais via API do GitHub), antes do release v0.1.0 do catálogo. TFLint v0.66.0 continua a release mais recente (publicada em 2026-11-08, release_id 438359872), sem advisories publicados no repositório; a exceção do TFLint continua necessária e sem alteração. Trivy v0.77.0 continua a mais recente (publicada em 2026-12-01, release_id 464635299); os advisories publicados afetam só versões anteriores (<0.72.0, <0.71.1, <0.71.0, =0.69.4, <0.51.2). Aceite não renovado: aprovação, validade e condições inalteradas. Revisão anterior: 04/12/2026 00:21Z.",
+    "finding": "Revisão de 19/12/2026 17:35Z (API oficial do GitHub + auditoria offline trivy rootfs): TFLint v0.66.0 (2026-11-08) e Trivy v0.77.0 (2026-12-01) continuam as releases oficiais mais recentes. Identificados 9 CVEs/advisories distintos na toolchain Go (6 HIGH em stdlib v1.26.10/v1.27.4 e x/net v0.62.0; 2 MEDIUM e 1 UNKNOWN em tflint 0.66.0). Aceitação temporária formalizada até 2027-03-19 (UTC) com revisões intermediárias em 2027-01-19 e 2027-02-19.",
     "late_review_effect": "WARNING (não renova o aceite). Bloqueiam: aceite expirado ou suspenso, versão fora do escopo, release oficial nova registrada, revisão com data futura e falha de integridade."
   },
   "stop_flags": {

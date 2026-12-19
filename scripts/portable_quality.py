@@ -57,9 +57,9 @@ class PortableToolchain:
     def require_local_risk_acceptance(self, *, trusted_inputs=False):
         import os
         if os.environ.get("GITHUB_ACTIONS", "").lower() == "true":
-            # O aceite local RS-001 nunca é reutilizado no runner; só o guard remoto temporário decide.
-            from rb002_guard import check as remote
-            return remote(self.receipt["tools"], self.environment(), os.environ)
+            # O aceite local RS-001 nunca é reutilizado no runner; o guard remoto oficial (DECISION-06) decide.
+            from remote_scanner_guard import check as remote
+            return remote(self.receipt["tools"], self.environment(), dict(os.environ))
         item = self.receipt.get("local_risk_acceptance")
         if item is None:
             return None  # Artefatos portáveis novos não levam o aceite local para CI remoto.

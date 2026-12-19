@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+Formalização das decisões de segurança do **Plan 02.1** (classificação candidata `patch` — `v0.4.2`, `ADR-015`):
+
+- **Quality Framework (`scripts/portable_quality.py`):** corrigido o import `rb002_guard` → `remote_scanner_guard` (preservando o comportamento fail-closed).
+- **Exceções formalizadas até `2027-03-19` (UTC), com revisões intermediárias em `2027-01-19` e `2027-02-19`:**
+  - `RS-003` (`ECEL-FND-013`): gate `secrets` mantido em `DEFERRED` após inelegibilidade da candidata `gitleaks v8.30.1`.
+  - `DECISION-06`: `governance/remote-scanner-acceptance.json` atualizado com escopo restrito aos 9 CVEs analisados em `opa 1.23.0`, `terraform-docs 0.25.1`, `tflint 0.66.0` e `trivy 0.77.0`.
+  - `AVD-AZU-0010`: renovado marcador `#trivy:ignore:AVD-AZU-0010:exp:2027-03-19` em `modules/azure/function-app-flex/main.tf` sem alteração de contrato ou recursos.
+- **Roadmap (`docs/ROADMAP.md`):** registrada avaliação futura de Private Endpoint + `public_network_access_enabled = false` no `function-app-flex` e diretriz da Onda 1 para `ECEL — AI Gateway Enterprise Platform`.
+
 ## v0.4.1 — 2026-12-19
 
 Realinhamento estratégico e padronização documental do catálogo (**Phase 01: Module-First Engineering**, classificação `patch` conforme `ADR-015`). Nenhum contrato Terraform, arquivo HCL, default de segurança, lockfile ou caminho de módulo foi alterado; os outros módulos e releases anteriores permanecem compatíveis. Consuma sempre pelo SHA completo do commit do release, nunca pela tag.
