@@ -2,7 +2,7 @@
 
 Fonte oficial dos padrões de desenvolvimento, teste, versionamento, documentação e consumo do catálogo `ecel-modules`.
 
-> **Nota de governança:** este documento formaliza a evolução estratégica do catálogo para **Module-First Engineering**. A sincronização normativa dos documentos globais em `RnN90/ecel` (`README.md`, `docs/PROGRAM.md` e `docs/ARCHITECTURE.md` — `ARCH-REPO`) e `RnN90/ecel-template` encontra-se pendente de aprovação externa.
+> **Nota de governança:** este documento formaliza a evolução estratégica do catálogo para **Module-First Engineering**, já sincronizada com os repositórios normativos [`RnN90/ecel`](https://github.com/RnN90/ecel) (`README.md`, `docs/PROGRAM.md`, `docs/ARCHITECTURE.md` — `ARCH-REPO`, e padrões de metadata genérico) e [`RnN90/ecel-template`](https://github.com/RnN90/ecel-template) (Golden Path e Quality Framework). Para o passo a passo operacional de criação de módulos, consulte o [Module Golden Path](MODULE_GOLDEN_PATH.md).
 
 ## Estratégia: Module-First Engineering
 
@@ -85,9 +85,9 @@ Evite caminhos absolutos, dados específicos de um consumidor, permissões exces
 
 | Nível | Como |
 | --- | --- |
-| Estático | `terraform fmt`, `terraform validate`, TFLint, Trivy, `terraform-docs` e, na fixture, OPA e secrets (`DEFERRED` sob RS-003), executados por `make quality` e pelo job `quality` do CI |
-| Contrato | `terraform test` com `command = plan`, `mock_provider`, `assert` e `expect_failures` |
-| Integração cloud | Estratégia definida em [TESTING_STRATEGY.md](TESTING_STRATEGY.md); ainda não executada diretamente pelo catálogo |
+| Nível 1 — Estático | `make repository-check`, `terraform fmt`, `terraform validate`, TFLint, Trivy, `terraform-docs` e, na fixture, OPA (`schema_version = 2`) e secrets (`DEFERRED` sob RS-003 até `2027-03-19` UTC) |
+| Nível 2 — Contrato | `terraform test` com `command = plan`, `mock_provider`, `assert`, `expect_failures` e planejamento de `examples/` |
+| Níveis 3 a 5 — Composição, Cloud e Enterprise | Estratégia em camadas definida em [TESTING_STRATEGY.md](TESTING_STRATEGY.md) |
 
 Mocks de providers testam o contrato, não a nuvem. Exemplos e fixtures inicializam com `terraform init -backend=false -input=false`.
 
