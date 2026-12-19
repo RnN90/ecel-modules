@@ -11,11 +11,11 @@ O `ecel-modules` consome o Quality Framework oficial do ECEL distribuído a part
 | `make repository-check` (`scripts/repository_checks.py`) | Repositório inteiro | `PASS` | Verifica arquivos obrigatórios, ausência de caminhos privados de usuário, pinning de actions/módulos Git (40-char SHA) e `.terraform-version` (`1.15.8`) |
 | `terraform-fmt` | Fixture + todos os módulos | `PASS` | `terraform fmt -check -recursive` |
 | `terraform-validate` | Fixture + todos os módulos | `PASS` | Inicializado com `-backend=false -lockfile=readonly` usando `.terraform.lock.hcl` (e `PROVIDER_MIRROR` no CI) |
-| `terraform-lint` (`TFLint 0.66.0`) | Fixture + todos os módulos | `PASS` (sob `DECISION-06` no CI) / `RS-001` local | Fora do aceite vigente (`expires_on: 2026-12-28`), retorna `BLOCKED` |
+| `terraform-lint` (`TFLint 0.66.0`) | Fixture + todos os módulos | `PASS` (sob `DECISION-06` no CI) / `RS-001` local | Fora do aceite vigente (`expires_on: 2027-03-19` UTC), retorna `BLOCKED` |
 | `terraform-security` (`Trivy 0.77.0`) | Fixture + todos os módulos | `PASS` (sob `DECISION-06` no CI) / `RS-001` local | Severidades `HIGH,CRITICAL`, `--skip-check-update` |
 | `documentation` (`terraform-docs 0.25.1`) | Fixture + todos os módulos | `PASS` | `markdown table --output-file README.md --output-mode inject --output-check .` |
 | `policy` (`OPA 1.23.0`) | `tests/fixtures/contract` | `PASS` | Avalia `metadata.json` da fixture contra `policy/foundation.rego`. Módulos recebem `N/A` explícito |
-| `secrets` (`Gitleaks 8.24.3`) | Conteúdo versionável | `DEFERRED` (até `2026-12-28`) | Suspenso pela `RS-003` (`ECEL-FND-013`). `DEFERRED` nunca conta como `PASS`; `conformance.json` registra conformidade parcial |
+| `secrets` (`Gitleaks 8.24.3`) | Conteúdo versionável | `DEFERRED` (até `2027-03-19` UTC) | Suspenso pela `RS-003` (`ECEL-FND-013`). `DEFERRED` nunca conta como `PASS`; `conformance.json` registra conformidade parcial |
 | `module-contract` (`terraform test`) | Todos os módulos | `PASS` | `command = plan` com `mock_provider`, cobrindo contratos positivos, `expect_failures` e `examples/basic` |
 | `supplementary-module-contract` | `tests/fixtures/contract` | `PASS` | `terraform test` plan-only sem provider externo |
 | Gates Python (`ruff`, `mypy`, `pytest`, `uv`, `pip-audit`) | — | `NOT APPLICABLE` | Catálogo não contém produto Python nem dependências `uv` |

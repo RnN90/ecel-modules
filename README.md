@@ -72,7 +72,7 @@ make bootstrap-quality    # baixa, verifica e instala a toolchain em local/quali
 make quality              # gates Terraform, policy e secrets + terraform test da fixture e módulos
 ```
 
-`make quality` executa os gates Terraform (`fmt`, `validate`, TFLint, Trivy, terraform-docs) e de policy sobre `tests/fixtures/contract`, o gate `secrets` sobre todo o conteúdo versionável do repositório (`DEFERRED` até 28/12/2026 pela RS-003, ECEL-FND-013: o Gitleaks não é executado; controles compensatórios são o GitHub Secret Scanning, o Push Protection e a revisão humana do diff) e os testes plan-only da fixture e de cada módulo em `modules/<cloud>/<nome>/`. `DEFERRED` nunca conta como `PASS`: `conformance.json` registra a conformidade parcial. O funcionamento da toolchain está descrito no [Quality Framework](https://github.com/RnN90/ecel-template/blob/main/docs/FRAMEWORK.md) e detalhado em [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
+`make quality` executa os gates Terraform (`fmt`, `validate`, TFLint, Trivy, terraform-docs) e de policy sobre `tests/fixtures/contract`, o gate `secrets` sobre todo o conteúdo versionável do repositório (`DEFERRED` até 19/03/2027 UTC pela RS-003, ECEL-FND-013: o Gitleaks não é executado; controles compensatórios são o GitHub Secret Scanning, o Push Protection e a revisão humana do diff) e os testes plan-only da fixture e de cada módulo em `modules/<cloud>/<nome>/`. `DEFERRED` nunca conta como `PASS`: `conformance.json` registra a conformidade parcial. O funcionamento da toolchain está descrito no [Quality Framework](https://github.com/RnN90/ecel-template/blob/main/docs/FRAMEWORK.md) e detalhado em [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
 
 ## Estrutura
 

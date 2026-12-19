@@ -22,10 +22,10 @@ resource "azurerm_storage_account" "runtime" {
   local_user_enabled               = false
   tags                             = var.tags
 
-  # Exceção AVD-AZU-0010 (AZURE-001 ADR-003, AZ-CD-06), aprovada em 03/12/2026 e revisada até 28/12/2026: sem bypass de
-  # serviços Microsoft confiáveis. A Function alcança o storage pela VNet integration com service endpoint;
+  # Exceção AVD-AZU-0010 (AZURE-001 ADR-003, AZ-CD-06), aprovada em 03/12/2026 e renovada formalmente até 19/03/2027 (UTC):
+  # sem bypass de serviços Microsoft confiáveis. A Function alcança o storage pela VNet integration com service endpoint;
   # Shared Key desabilitada e acesso só por Managed Identity. Validar no primeiro Deploy.
-  #trivy:ignore:AVD-AZU-0010:exp:2026-12-28
+  #trivy:ignore:AVD-AZU-0010:exp:2027-03-19
   network_rules {
     default_action             = "Deny"
     bypass                     = ["None"]

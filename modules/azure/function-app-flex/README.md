@@ -9,7 +9,7 @@ Provisiona uma Azure Function App Linux no plano Flex Consumption (`FC1`, Python
 
 ## Arquitetura e segurança
 
-- **Host Storage dedicado:** TLS 1.2, `shared_access_key_enabled = false`, `default_to_oauth_authentication = true`, sem acesso público a blobs e firewall `Deny` restrito à `subnet_id` informada (exceção `AVD-AZU-0010` com expiração em `2026-12-28` documentada inline no `main.tf`).
+- **Host Storage dedicado:** TLS 1.2, `shared_access_key_enabled = false`, `default_to_oauth_authentication = true`, sem acesso público a blobs e firewall `Deny` restrito à `subnet_id` informada (exceção `AVD-AZU-0010` com expiração em `2027-03-19` UTC documentada inline no `main.tf`).
 - **Autenticação por identidade:** `AzureWebJobsStorage__*` via Managed Identity; validações explícitas recusam `AzureWebJobsStorage*` ou `AccountKey=` em `app_settings`.
 - **Hardening do site:** HTTPS only, TLS 1.2 no site e no SCM, FTP e autenticação básica SCM/FTP desabilitados, sem depuração remota, sem certificado de cliente, e acesso público permitido apenas com Easy Auth (`apim_auth`) ou IP explícito do runner (`scm_allowed_ip`).
 - **`ignore_changes` justificado:** apenas `body.properties.siteConfig`, pois o GET da API retorna esses campos nulos.
