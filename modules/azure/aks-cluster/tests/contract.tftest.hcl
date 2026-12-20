@@ -20,7 +20,7 @@ variables {
   resource_group_name = "rg-ecel-contract"
   location            = "eastus2"
   system_node_pool = {
-    vm_size        = "Standard_B2s"
+    vm_size        = "Standard_D2s_v5"
     vnet_subnet_id = "/subscriptions/00000000-0000-0000-0000-00000000000c/resourceGroups/rg-net/providers/Microsoft.Network/virtualNetworks/vnet/subnets/snet-sys"
   }
 }
@@ -69,7 +69,7 @@ run "enterprise_multi_pool_cilium_observability" {
 
   variables {
     sku_tier           = "Standard"
-    kubernetes_version = "1.31"
+    kubernetes_version = "1.35"
     system_node_pool = {
       name                 = "system"
       vm_size              = "Standard_D4s_v5"
@@ -132,6 +132,7 @@ run "enterprise_multi_pool_cilium_observability" {
       contains(keys(azurerm_kubernetes_cluster_node_pool.user), "apps") &&
       contains(keys(azurerm_kubernetes_cluster_node_pool.user), "spot") &&
       azurerm_kubernetes_cluster_node_pool.user["spot"].priority == "Spot" &&
+      length(azurerm_kubernetes_cluster_node_pool.user["spot"].upgrade_settings) == 0 &&
       azurerm_kubernetes_cluster.this.network_profile[0].network_data_plane == "cilium" &&
       azurerm_kubernetes_cluster.this.network_profile[0].network_policy == "cilium" &&
       length(azurerm_monitor_diagnostic_setting.this) == 1 &&
@@ -209,7 +210,7 @@ run "reject_autoscaling_min_greater_than_max" {
   command = plan
   variables {
     system_node_pool = {
-      vm_size              = "Standard_B2s"
+      vm_size              = "Standard_D2s_v5"
       vnet_subnet_id       = "/subscriptions/00000000-0000-0000-0000-00000000000c/resourceGroups/rg-net/providers/Microsoft.Network/virtualNetworks/vnet/subnets/snet-sys"
       auto_scaling_enabled = true
       min_count            = 5
@@ -298,6 +299,28 @@ run "reject_invalid_service_cidr" {
     }
   }
   expect_failures = [var.network]
+}
+
+run "reject_b_series_system_node_pool" {
+  command = plan
+  variables {
+    system_node_pool = {
+      vm_size        = "Standard_B2s"
+      vnet_subnet_id = "/subscriptions/00000000-0000-0000-0000-00000000000c/resourceGroups/rg-net/providers/Microsoft.Network/virtualNetworks/vnet/subnets/snet-sys"
+    }
+  }
+  expect_failures = [var.system_node_pool]
+}
+
+run "reject_broad_authorized_ip_range" {
+  command = plan
+  variables {
+    api_server = {
+      private_cluster_enabled = false
+      authorized_ip_ranges    = ["0.0.0.0/1"]
+    }
+  }
+  expect_failures = [var.api_server]
 }
 
 run "plan_example_basic" {

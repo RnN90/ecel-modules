@@ -239,10 +239,13 @@ resource "azurerm_kubernetes_cluster_node_pool" "user" {
   temporary_name_for_rotation = each.value.temporary_name_for_rotation
   tags                        = merge(var.tags, each.value.tags)
 
-  upgrade_settings {
-    max_surge                     = each.value.upgrade_settings.max_surge
-    drain_timeout_in_minutes      = each.value.upgrade_settings.drain_timeout_in_minutes
-    node_soak_duration_in_minutes = each.value.upgrade_settings.node_soak_duration_in_minutes
+  dynamic "upgrade_settings" {
+    for_each = each.value.priority == "Regular" ? [each.value.upgrade_settings] : []
+    content {
+      max_surge                     = upgrade_settings.value.max_surge
+      drain_timeout_in_minutes      = upgrade_settings.value.drain_timeout_in_minutes
+      node_soak_duration_in_minutes = upgrade_settings.value.node_soak_duration_in_minutes
+    }
   }
 }
 

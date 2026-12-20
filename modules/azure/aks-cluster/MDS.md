@@ -4,7 +4,7 @@
 - **Provider:** `hashicorp/azurerm` (`>= 5.14.0, < 6.0`, lockfile em `5.14.0`)
 - **Domínio:** Containers and Kubernetes
 - **Estratégia:** Module-First Engineering
-- **Maturidade alvo desta rodada:** `CONTRACT VALIDATED` (com Cloud Integration Nível 4 preparada; `v0.6.0` candidata)
+- **Maturidade atual:** `CLOUD VALIDATED` (Nível 4 homologada em `eastus2`; critérios Nível 5 pendentes para `ENTERPRISE READY`: gate `secrets` ativo sem `RS-003` `DEFERRED` e histórico contínuo de operação)
 
 ---
 
@@ -71,7 +71,7 @@ Fornecer um módulo Terraform reutilizável e de padrão enterprise para provisi
 - **Nível 1 (Static):** `make repository-check`, `terraform fmt`, `terraform validate`, `TFLint`, `Trivy` (`HIGH,CRITICAL` = 0), `terraform-docs`.
 - **Nível 2 (Contract):** `tests/contract.tftest.hcl` com `mock_provider "azurerm"` validando defaults seguros, múltiplos pools, autoscaling, Spot, Cilium, Entra ID/RBAC, observabilidade, outputs, `expect_failures` e planejamento de `examples/basic` e `examples/enterprise`.
 - **Nível 3 (Composition):** `tests/fixtures/composition/` validando integração com VNet, Subnets, Managed Identity, Private DNS e Log Analytics representativos.
-- **Nível 4 (Cloud Integration):** plano e root module isolado preparados (sem execução nesta rodada).
+- **Nível 4 (Cloud Integration):** homologada em `eastus2` nos cenários Basic (`Free`, `Standard_D2s_v5`) e Enterprise (`Standard`, Cilium, User+Spot pools, Workload Identity, Key Vault CSI, Network Policy, Observabilidade) com idempotência e cleanup integral reconciliado.
 - **Limitações conhecidas:**
   - `azurerm_kubernetes_cluster` armazena atributos sensíveis no Terraform State; exige Remote State criptografado no consumidor.
   - Quando `private_cluster_enabled = true` com `private_dns_zone_id` customizado, o consumidor deve conceder `Private DNS Zone Contributor` à identidade do cluster antes da criação.

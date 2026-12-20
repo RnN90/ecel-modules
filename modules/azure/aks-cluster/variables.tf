@@ -142,6 +142,11 @@ variable "system_node_pool" {
   }
 
   validation {
+    condition     = !can(regex("^(?i)Standard_(B[0-9]|A[0-9]+(_v1)?$|A[0-9]+m?$)", var.system_node_pool.vm_size))
+    error_message = "SKUs das séries B (burstable) e Av1 não são adequados para system_node_pool no AKS; utilize um SKU elegível (ex.: Standard_D2s_v5 ou superior com >= 2 vCPUs e >= 4 GiB RAM)."
+  }
+
+  validation {
     condition = (
       var.system_node_pool.auto_scaling_enabled
       ? (
@@ -306,10 +311,16 @@ variable "api_server" {
       ? length(var.api_server.authorized_ip_ranges) == 0
       : (
         length(var.api_server.authorized_ip_ranges) > 0 &&
-        alltrue([for cidr in var.api_server.authorized_ip_ranges : can(cidrsubnet(cidr, 0, 0)) && cidr != "0.0.0.0/0" && cidr != "::/0"])
+        alltrue([
+          for cidr in var.api_server.authorized_ip_ranges :
+          can(cidrsubnet(cidr, 0, 0)) &&
+          cidr != "0.0.0.0/0" &&
+          cidr != "::/0" &&
+          try(tonumber(split("/", cidr)[1]) >= 8, false)
+        ])
       )
     )
-    error_message = "Combinação inválida em api_server: private_cluster_enabled = true não aceita authorized_ip_ranges; private_cluster_enabled = false exige authorized_ip_ranges com CIDRs válidos e sem '0.0.0.0/0' ou '::/0'."
+    error_message = "Combinação inválida em api_server: private_cluster_enabled = true não aceita authorized_ip_ranges; private_cluster_enabled = false exige authorized_ip_ranges com CIDRs válidos, prefixo >= /8 e sem '0.0.0.0/0' ou '::/0'."
   }
 }
 

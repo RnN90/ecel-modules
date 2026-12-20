@@ -57,8 +57,9 @@ Exemplos completos disponíveis em [examples/basic](examples/basic/main.tf) e [e
 
 ## Maturidade e Validação
 
-- **Estado atual:** `CONTRACT VALIDATED` (Nível 1 Static + Nível 2 Contract Testing + Nível 3 Composition Testing; Nível 4 Cloud Integration preparada sem execução nesta rodada).
-- **Release candidata:** `v0.6.0` (`ADR-015`).
+- **Estado atual:** `CLOUD VALIDATED` (Nível 1 Static + Nível 2 Contract Testing + Nível 3 Composition Testing + Nível 4 Cloud Integration nos cenários Basic e Enterprise em `eastus2` com cleanup integral).
+- **Critérios pendentes para `ENTERPRISE READY` (Nível 5):** regularização definitiva do gate `secrets` (`RS-003` / `ECEL-FND-013`, atualmente `DEFERRED` até `2027-03-19` UTC) e histórico contínuo de estabilidade/upgrade em composição real.
+- **Release:** `v0.6.0` (`ADR-015`).
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

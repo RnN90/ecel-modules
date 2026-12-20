@@ -18,7 +18,7 @@ module "aks" {
   resource_group_name = "rg-ecel-aks-enterprise"
   location            = "eastus2"
   sku_tier            = "Standard"
-  kubernetes_version  = "1.31"
+  kubernetes_version  = "1.35"
 
   system_node_pool = {
     name                         = "system"

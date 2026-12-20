@@ -19,7 +19,7 @@ module "aks" {
   sku_tier            = "Free"
 
   system_node_pool = {
-    vm_size        = "Standard_B2s"
+    vm_size        = "Standard_D2s_v5"
     vnet_subnet_id = "/subscriptions/00000000-0000-0000-0000-00000000000c/resourceGroups/rg-net/providers/Microsoft.Network/virtualNetworks/vnet-basic/subnets/snet-aks"
     node_count     = 1
   }

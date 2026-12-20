@@ -1,14 +1,16 @@
 # Changelog
 
-## [Unreleased] — Candidate `v0.6.0` (`minor` — `ADR-015`)
+## v0.6.0 — 2026-12-20
 
-- **Phase 03 — Wave 01 Technology Expansion (`modules/azure/aks-cluster`):**
-  - Novo módulo Terraform **Azure AKS Cluster** (`azurerm >= 5.14.0, < 6.0`) no estado `CONTRACT VALIDATED`, preservando integralmente os 11 módulos existentes e os consumidores `AWS-001` e `AZURE-001`.
-  - *Module Design Specification* (`MDS.md`), `examples/basic/`, `examples/enterprise/`, `tests/contract.tftest.hcl` (Nível 2) e `tests/fixtures/composition/` + `tests/composition.tftest.hcl` (Nível 3).
+Entrega oficial do módulo **Azure AKS Cluster** (`modules/azure/aks-cluster`) na **Phase 03 — Wave 01 Technology Expansion**, classificação **`minor`** conforme `ADR-015`. Nenhum contrato, arquivo HCL funcional ou lockfile dos 11 módulos existentes foi alterado; zero breaking changes para `AWS-001` e `AZURE-001`. Consuma sempre pelo SHA completo de 40 caracteres do commit do release na `main`.
+
+**Conformidade parcial declarada:** o gate `secrets` permanece `DEFERRED` pela `RS-003` (`ECEL-FND-013`) até `2027-03-19` (UTC), com revisões intermediárias em `2027-01-19` e `2027-02-19`, e `DECISION-06` / `AVD-AZU-0010` (restrita a `function-app-flex`) permanecem vigentes sem ampliação.
+
+- **Novo módulo `modules/azure/aks-cluster` (`CLOUD VALIDATED`, `azurerm >= 5.14.0, < 6.0`):**
+  - *Module Design Specification* (`MDS.md`), `examples/basic/` (`Standard_D2s_v5`), `examples/enterprise/`, `tests/contract.tftest.hcl` (19 runs) e `tests/fixtures/composition/` + `tests/composition.tftest.hcl` (1 run).
   - Secure defaults: Private Cluster (`private_cluster_enabled = true`), `local_account_disabled = true`, Entra ID + Azure RBAC (`role_based_access_control_enabled = true`), OIDC Issuer + Workload Identity habilitados, Azure CNI Overlay + Azure Network Policy, `only_critical_addons_enabled = true`, `node_public_ip_enabled = false`, `azure_policy_enabled = true` e `run_command_enabled = false`.
-  - Suporte a múltiplos User Node Pools tipados por chave estável (autoscaling, Availability Zones, Spot), Cilium dataplane opcional, Key Vault Secrets Provider CSI opcional, Container Insights (`oms_agent`), Managed Prometheus (`monitor_metrics`) e Diagnostic Settings.
-  - Plano de homologação Cloud Integration (Nível 4) preparado em `.planning/phases/03-wave-01-aks-cluster/03-CLOUD-INTEGRATION-PLAN.md` (não executado nesta rodada).
-  - Atualização de `docs/CATALOG.md`, `docs/ROADMAP.md` e artefatos GSD da Phase 03.
+  - Suporte a múltiplos User Node Pools por chave estável (autoscaling, Availability Zones, Spot sem `max_surge`), Cilium dataplane opcional, Key Vault Secrets Provider CSI opcional, Container Insights (`oms_agent`), Managed Prometheus (`monitor_metrics`) e Diagnostic Settings.
+  - Homologação Cloud Integration (Nível 4) executada em `eastus2` com identidade operacional isolada e executor privado na VNet (cenários Basic `Free` e Enterprise `Standard` com Cilium, Workload Identity, Network Policy, Key Vault CSI, idempotência e cleanup integral).
 
 ## v0.5.0 — 2026-12-19
 

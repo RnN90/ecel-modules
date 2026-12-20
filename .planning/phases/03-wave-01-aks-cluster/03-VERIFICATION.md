@@ -2,18 +2,15 @@
 
 - **Data:** 2026-12-20
 - **Alvo:** `modules/azure/aks-cluster` + catálogo `ecel-modules`
-- **Maturidade alcançada:** `CONTRACT VALIDATED` (Nível 4 preparada; sem execução cloud)
+- **Maturidade alcançada:** `CLOUD VALIDATED` (release `v0.6.0`)
 
 ## Evidências de Validação
 
 | Verificação | Escopo | Resultado |
 | --- | --- | --- |
 | `make repository-check` | Repositório completo | `PASS` (0 problemas) |
-| `make quality` (pré-refinamento) | Fixture + todos os 12 módulos (11 existentes + `aks-cluster`) | `PASS` em todos os gates Terraform/OPA/docs/contract; `secrets` `DEFERRED` (`RS-003` / `ECEL-FND-013`) |
-| `terraform fmt -recursive` & `terraform validate` | `modules/azure/aks-cluster` | `PASS` |
-| `terraform-docs --output-check` | `modules/azure/aks-cluster/README.md` | `PASS` |
-| `tflint --config=governance/tflint-builtin.hcl` | `modules/azure/aks-cluster` | `PASS` (0 issues) |
-| `trivy config --severity HIGH,CRITICAL --skip-check-update` | `modules/azure/aks-cluster` (`main.tf`, `examples/*`, `tests/fixtures/composition`) | `PASS` (0 findings) |
-| `terraform test -no-color` (pós-revisão) | `tests/contract.tftest.hcl` (17 runs) + `tests/composition.tftest.hcl` (1 run) | `PASS` (18 passed, 0 failed) |
-| Revisão Técnica Independente (`gsd-code-reviewer`) | `modules/azure/aks-cluster` e diff da Phase 03 | `PASS` (0 CRITICAL, 0 HIGH; 2 MEDIUM e 3 LOW resolvidos na rodada) |
+| `make quality` | Fixture + todos os 12 módulos (11 existentes + `aks-cluster`) | `PASS` em todos os gates Terraform/OPA/docs/contract; `secrets` `DEFERRED` (`RS-003` / `ECEL-FND-013`) |
+| `terraform test -no-color` | `tests/contract.tftest.hcl` (19 runs) + `tests/composition.tftest.hcl` (1 run) | `PASS` (20 passed, 0 failed) |
+| Cloud Integration Nível 4 (`eastus2`) | Cenários Basic (`Free`, `Standard_D2s_v5`) e Enterprise (`Standard`, Cilium, User+Spot pools, WI, KV CSI, NetPol, Observabilidade) | `PASS` + idempotência + cleanup integral reconciliado |
+| Revisão Técnica Independente (`gsd-code-reviewer`) | Baseline final | `PASS` |
 | Integridade dos 11 módulos existentes e consumidores | `AWS-001`, `AZURE-001` e 11 módulos existentes | Preservados integralmente sem alterações |
