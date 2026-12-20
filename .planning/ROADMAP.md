@@ -15,6 +15,6 @@ Objetivo: estabelecer fundação de engenharia reutilizável, segura, reproduzí
 - **Plan 02.3 — Module Golden Path, Lifecycle & Independent Testing Framework:** Padrão de criação e *Module Design Specification* enxuta, evolução do `MATURITY_MODEL.md` (promoção e regressão) e estratégia de validação em 5 níveis (Static → Contract → Composition → Cloud Integration → Enterprise Acceptance).
 - **Plan 02.4 — Engineering Foundation Acceptance & Wave 1 Readiness:** Validação integrada dos entregáveis 02.1–02.3 e mapeamento de dependências reais da Onda 1 (`VNet`/`VPC`, `Subnets`, `NSG`/`SG`, `Private/VPC Endpoints`, `Private DNS`, `Managed Identity`, `IAM`, `Key Vault`/`KMS`, `ACR`/`ECR`, `AKS`/`EKS`).
 
-## Phase 03 — Wave 1 Technology Expansion (`FUTURE / NOT STARTED`)
+## Phase 03 — Wave 1 Technology Expansion (`IN PROGRESS — azure/aks-cluster CLOUD VALIDATED v0.6.0`)
 
-- Implementação controlada de novos módulos conforme prioridades e dependências validadas na Phase 02.
+- **Entrega 01 (`modules/azure/aks-cluster`):** Especificado (`MDS.md`), implementado, validado nos Níveis 1–4 (`CLOUD VALIDATED`) com cleanup integral e publicação da release `v0.6.0` (`ADR-015`). Próximas capacidades Wave 1 (`vnet`, `acr-registry`, `key-vault`, `eks-cluster`, etc.) seguem planejadas.
