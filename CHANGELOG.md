@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased] — Candidate `v0.6.0` (`minor` — `ADR-015`)
+
+- **Phase 03 — Wave 01 Technology Expansion (`modules/azure/aks-cluster`):**
+  - Novo módulo Terraform **Azure AKS Cluster** (`azurerm >= 5.14.0, < 6.0`) no estado `CONTRACT VALIDATED`, preservando integralmente os 11 módulos existentes e os consumidores `AWS-001` e `AZURE-001`.
+  - *Module Design Specification* (`MDS.md`), `examples/basic/`, `examples/enterprise/`, `tests/contract.tftest.hcl` (Nível 2) e `tests/fixtures/composition/` + `tests/composition.tftest.hcl` (Nível 3).
+  - Secure defaults: Private Cluster (`private_cluster_enabled = true`), `local_account_disabled = true`, Entra ID + Azure RBAC (`role_based_access_control_enabled = true`), OIDC Issuer + Workload Identity habilitados, Azure CNI Overlay + Azure Network Policy, `only_critical_addons_enabled = true`, `node_public_ip_enabled = false`, `azure_policy_enabled = true` e `run_command_enabled = false`.
+  - Suporte a múltiplos User Node Pools tipados por chave estável (autoscaling, Availability Zones, Spot), Cilium dataplane opcional, Key Vault Secrets Provider CSI opcional, Container Insights (`oms_agent`), Managed Prometheus (`monitor_metrics`) e Diagnostic Settings.
+  - Plano de homologação Cloud Integration (Nível 4) preparado em `.planning/phases/03-wave-01-aks-cluster/03-CLOUD-INTEGRATION-PLAN.md` (não executado nesta rodada).
+  - Atualização de `docs/CATALOG.md`, `docs/ROADMAP.md` e artefatos GSD da Phase 03.
+
 ## v0.5.0 — 2026-12-19
 
 Consolidação integral da **Phase 02 — Module Engineering Framework & Lifecycle** (`Plan 02.2`, `Plan 02.3` e `Plan 02.4`), classificação **`minor`** conforme `ADR-015`. Nenhum contrato Terraform dos 11 módulos existentes, arquivo HCL funcional, lockfile ou caminho de módulo foi alterado; zero breaking changes para consumidores (`AWS-001` e `AZURE-001` permanecem em seus SHAs imutáveis atuais). Consuma sempre pelo SHA completo do commit do release, nunca pela tag.

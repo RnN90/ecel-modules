@@ -1,0 +1,14 @@
+# Phase 03 — GSD Requirements: `modules/azure/aks-cluster`
+
+| ID | Requisito | Critério Verificável |
+| --- | --- | --- |
+| `REQ-03-01` | Preservar integralmente os 11 módulos existentes, lockfiles, contratos e consumidores `AWS-001`/`AZURE-001` | `make quality` e `make repository-check` aprovam todos os 11 módulos sem regressão nem alterações nos diretórios existentes |
+| `REQ-03-02` | Elaborar Module Design Specification (`MDS.md`) proporcional à complexidade do AKS | `modules/azure/aks-cluster/MDS.md` cobre arquitetura, limites, contratos, segurança, networking, observabilidade, FinOps, lifecycle, upgrade/replacement e critérios de aceite |
+| `REQ-03-03` | Implementar `modules/azure/aks-cluster` em conformidade com `MODULE_GOLDEN_PATH.md` e `azurerm >= 5.14.0, < 6.0` | `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `.terraform.lock.hcl`, `README.md` (`terraform-docs`) presentes e válidos |
+| `REQ-03-04` | Garantir limites arquiteturais anti-monolito (não criar VNet, subnets, RG, LAW, ACR, Key Vault, Private DNS ou role assignments externos) | Apenas `azurerm_kubernetes_cluster`, `azurerm_kubernetes_cluster_node_pool` e `azurerm_monitor_diagnostic_setting` gerenciados; dependências via inputs tipados |
+| `REQ-03-05` | Aplicar Secure Defaults e Least Privilege sem exceções de segurança (`Trivy` `HIGH,CRITICAL` = 0 findings) | `private_cluster_enabled = true`, `local_account_disabled = true`, `role_based_access_control_enabled = true`, Azure RBAC + Entra ID, `oidc_issuer_enabled = true`, `workload_identity_enabled = true`, `azure_policy_enabled = true`, `network_policy = "azure"`, `run_command_enabled = false`, `node_public_ip_enabled = false` |
+| `REQ-03-06` | Validar combinações incompatíveis de rede, autoscaling, identidade e API server via `validation` e `precondition` | Casos negativos falham em `terraform test` (`expect_failures`) com mensagens acionáveis em PT-BR |
+| `REQ-03-07` | Disponibilizar `examples/basic/` (econômico e seguro) e `examples/enterprise/` (BYO VNet, Private Cluster, Entra ID, Workload Identity, User Pools, Observabilidade) | Ambos os exemplos inicializam com `-backend=false` e são planejados nos testes |
+| `REQ-03-08` | Cobrir Nível 2 (Contract Testing) e Nível 3 (Composition Testing) com `mock_provider` | `tests/contract.tftest.hcl` e `tests/fixtures/composition/` validam contratos positivos, negativos, outputs e estabilidade de endereços |
+| `REQ-03-09` | Preparar Nível 4 (Cloud Integration) e definir critérios de Nível 5 (Enterprise Acceptance) sem executar provisionamento cloud | Plano, root module isolado de referência, identidade OIDC mínima, estimativa de custo, quotas e cleanup documentados |
+| `REQ-03-10` | Atualizar catálogo e lifecycle (`CATALOG.md`, `ROADMAP.md`, `CHANGELOG.md`, GSD) com maturidade `CONTRACT VALIDATED` e release candidata `v0.6.0` | Nenhum ganho prematuro de maturidade (`CLOUD VALIDATED`); `make repository-check` e `make quality` aprovados |
