@@ -5,6 +5,12 @@ mock_provider "azurerm" {
     }
   }
 
+  mock_resource "azurerm_network_security_group" {
+    defaults = {
+      id = "/subscriptions/00000000-0000-0000-0000-00000000000c/resourceGroups/rg-apim-v2-enterprise/providers/Microsoft.Network/networkSecurityGroups/nsg-apim-enterprise"
+    }
+  }
+
   mock_resource "azurerm_log_analytics_workspace" {
     defaults = {
       id = "/subscriptions/00000000-0000-0000-0000-00000000000c/resourceGroups/rg-apim-v2-enterprise/providers/Microsoft.OperationalInsights/workspaces/law-apim-enterprise"

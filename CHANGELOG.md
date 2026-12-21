@@ -1,15 +1,17 @@
 # Changelog
 
-## Unreleased
+## v0.7.0 — 2026-12-21
 
-### Phase 03 — Wave 02 (Module Dependency Wave — Release candidata `v0.7.0`, `minor`, `ADR-015`)
+Entrega oficial da **Phase 03 — Wave 02 (Module Dependency Wave)**, classificação **`minor`** conforme `ADR-015`, promovendo `azure/apim-standard-v2`, `azure/cosmos-sql-serverless` (`additional_containers`) e `azure/event-grid-servicebus` (`additional_routes`) para **`CLOUD VALIDATED`** após homologação Nível 4 em `eastus2` com cleanup e reconciliação integral. Zero breaking changes para `AWS-001` e `AZURE-001`. Consuma sempre pelo SHA completo de 40 caracteres do commit do release na `main`.
 
-- **Novo módulo `modules/azure/apim-standard-v2` (`CONTRACT VALIDATED`, `azurerm >= 5.14.0, < 6.0`):**
-  - Instância `StandardV2` com Outbound VNet Integration (`External`), Managed Identity, hardening TLS/SSL (atributos `azurerm 5.14.0`), `min_api_version = "2021-08-01"`, Diagnostic Settings opcionais, `MDS.md`, `examples/basic`, `examples/enterprise` e testes `contract.tftest.hcl` + `composition.tftest.hcl`.
-- **Evoluções retrocompatíveis (zero alterações em resource addresses e outputs legados; `AZURE-001` preservado):**
-  - `modules/azure/cosmos-sql-serverless`: variável opcional `additional_containers` (com TTL por container) + output `additional_containers` e testes positivos/negativos.
-  - `modules/azure/event-grid-servicebus`: variável opcional `additional_routes` (fila Service Bus + role assignment + event subscription filtrada) + output `additional_queue_ids` e testes positivos/negativos.
-- **Cloud Validation Readiness:** Plano executável, estimativa FinOps independente e revisão independente registrados em `.planning/phases/03-wave-02-module-dependencies/`. Nenhuma tag ou release publicada nesta rodada.
+**Conformidade parcial declarada:** o gate `secrets` permanece `DEFERRED` pela `RS-003` (`ECEL-FND-013`) até `2027-03-19` (UTC), com revisões intermediárias em `2027-01-19` e `2027-02-19`, e `DECISION-06` / `AVD-AZU-0010` (restrita a `function-app-flex`) permanecem vigentes sem ampliação.
+
+- **Novo módulo `modules/azure/apim-standard-v2` (`CLOUD VALIDATED`, `azurerm >= 5.14.0, < 6.0`):**
+  - Instância `StandardV2` com Outbound VNet Integration (`External` exigindo NSG associado à subnet delegada `Microsoft.Web/serverFarms`), Managed Identity, hardening TLS/SSL (atributos `azurerm 5.14.0+`), `min_api_version` opcional (`null` por padrão para evitar drift no `StandardV2`), Diagnostic Settings opcionais, `MDS.md`, `examples/basic`, `examples/enterprise` e testes `contract.tftest.hcl` + `composition.tftest.hcl`.
+  - Homologação Cloud Integration em `eastus2`: cenários Basic (`HTTP 200` / `404`) e Enterprise (Outbound VNet Integration até backend privado ACI sem IP público, `HTTP 200` autorizado / `HTTP 401` não autorizado, idempotência `0/0/0`, Diagnostic Settings, `terraform destroy` e purge de soft-delete).
+- **Evoluções retrocompatíveis (`CLOUD VALIDATED` na cobertura executada; `AZURE-001` preservado):**
+  - `modules/azure/cosmos-sql-serverless`: variável opcional `additional_containers` (com TTL por container) + output `additional_containers`, validada em `eastus2` (contrato legado → evolução sem replacements, idempotência `0/0/0`, bloqueio externo VNet `HTTP 401` e cleanup).
+  - `modules/azure/event-grid-servicebus`: variável opcional `additional_routes` (fila Service Bus + role assignment + event subscription filtrada) + output `additional_queue_ids`, validada em `eastus2` (contrato legado → evolução sem replacements, publicação CloudEvents 1.0 com bloqueio `HTTP 401` sem role, entrega seletiva em `shipments` e `payments`, idempotência `0/0/0` e cleanup).
 
 ## v0.6.0 — 2026-12-20
 

@@ -84,9 +84,8 @@ variable "identity" {
 
 variable "min_api_version" {
   type        = string
-  description = "Versão mínima da API de gerenciamento do APIM (hardening do control plane)."
-  default     = "2021-08-01"
-  nullable    = false
+  description = "Versão mínima opcional da API de gerenciamento do APIM (deixar null por padrão no StandardV2 para evitar drift de leitura)."
+  default     = null
 }
 
 variable "client_certificate_enabled" {

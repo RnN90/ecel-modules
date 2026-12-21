@@ -29,6 +29,17 @@ resource "azurerm_subnet" "apim" {
   }
 }
 
+resource "azurerm_network_security_group" "apim" {
+  name                = "nsg-apim-enterprise"
+  location            = azurerm_resource_group.example.location
+  resource_group_name = azurerm_resource_group.example.name
+}
+
+resource "azurerm_subnet_network_security_group_association" "apim" {
+  subnet_id                 = azurerm_subnet.apim.id
+  network_security_group_id = azurerm_network_security_group.apim.id
+}
+
 resource "azurerm_log_analytics_workspace" "example" {
   name                = "law-apim-enterprise"
   location            = azurerm_resource_group.example.location
@@ -47,6 +58,8 @@ module "apim" {
   publisher_email     = "enterprise@example.invalid"
   sku_name            = "StandardV2_1"
   subnet_id           = azurerm_subnet.apim.id
+
+  depends_on = [azurerm_subnet_network_security_group_association.apim]
 
   diagnostic_settings = {
     enabled                    = true

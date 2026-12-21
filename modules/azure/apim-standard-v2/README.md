@@ -8,7 +8,7 @@ Consulte a especificação completa de fronteiras, rede, soft-delete e lifecycle
 
 - `sku_name` restrito ao padrão `StandardV2_<capacidade>` (`StandardV2_1` por default).
 - SSL 3.0, TLS 1.0, TLS 1.1 e 3DES desabilitados no frontend e no backend.
-- `min_api_version = "2021-08-01"` e Managed Identity (`SystemAssigned` por default).
+- `min_api_version` opcional (`null` por padrão no `StandardV2`) e Managed Identity (`SystemAssigned` por default).
 - Nenhum segredo ou subscription key é exposto nos outputs.
 
 ## Contrato e Uso
@@ -31,7 +31,7 @@ module "apim" {
 
 ## Testes e Maturidade
 
-- **Estado de maturidade:** `CONTRACT VALIDATED` (após execução dos Níveis 1–3; sem homologação cloud nesta rodada).
+- **Estado de maturidade:** `CLOUD VALIDATED` (Níveis 1–4 aprovados em `eastus2`, incluindo Outbound VNet Integration com backend privado, idempotência e cleanup/purge).
 - **Exemplos:** [`examples/basic`](examples/basic/main.tf) e [`examples/enterprise`](examples/enterprise/main.tf).
 
 <!-- BEGIN_TF_DOCS -->
@@ -67,7 +67,7 @@ No modules.
 | <a name="input_diagnostic_settings"></a> [diagnostic\_settings](#input\_diagnostic\_settings) | Encaminhamento opcional de logs (`GatewayLogs`, `DeveloperPortalAuditLogs`) e métricas do APIM para Log Analytics. | <pre>object({<br/>    enabled                    = optional(bool, false)<br/>    name                       = optional(string, "apim-diagnostics")<br/>    log_analytics_workspace_id = optional(string)<br/>  })</pre> | `{}` | no |
 | <a name="input_identity"></a> [identity](#input\_identity) | Configuração de Managed Identity do APIM (`SystemAssigned`, `UserAssigned` ou `SystemAssigned, UserAssigned`). | <pre>object({<br/>    type         = optional(string, "SystemAssigned")<br/>    identity_ids = optional(list(string), [])<br/>  })</pre> | `{}` | no |
 | <a name="input_location"></a> [location](#input\_location) | Região Azure da instância APIM. | `string` | n/a | yes |
-| <a name="input_min_api_version"></a> [min\_api\_version](#input\_min\_api\_version) | Versão mínima da API de gerenciamento do APIM (hardening do control plane). | `string` | `"2021-08-01"` | no |
+| <a name="input_min_api_version"></a> [min\_api\_version](#input\_min\_api\_version) | Versão mínima opcional da API de gerenciamento do APIM (deixar null por padrão no StandardV2 para evitar drift de leitura). | `string` | `null` | no |
 | <a name="input_name"></a> [name](#input\_name) | Nome da instância Azure API Management (1–50 caracteres alfanuméricos ou hífen, único globalmente). | `string` | n/a | yes |
 | <a name="input_publisher_email"></a> [publisher\_email](#input\_publisher\_email) | E-mail administrativo/operacional do publicador. | `string` | n/a | yes |
 | <a name="input_publisher_name"></a> [publisher\_name](#input\_publisher\_name) | Nome da organização publicadora exibido no portal e metadados do APIM. | `string` | n/a | yes |
