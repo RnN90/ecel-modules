@@ -94,3 +94,49 @@ run "example_basic" {
     error_message = "O exemplo básico precisa planejar o transporte."
   }
 }
+
+run "additional_routes_supported" {
+  command = plan
+  variables {
+    name_prefix              = "ecelaz001-test"
+    location                 = "eastus2"
+    resource_group_name      = "rg-ecel-azure001-lab"
+    dead_letter_account_name = "staz001dltest"
+    tags                     = {}
+    queue_name               = "orders"
+    subscription_name        = "orders"
+    included_event_types     = ["dcep.order.created.v1"]
+    additional_routes = {
+      payments = {
+        queue_name           = "payments"
+        included_event_types = ["dcep.payment.authorized.v1", "dcep.payment.declined.v1"]
+      }
+    }
+  }
+
+  assert {
+    condition     = length(azurerm_servicebus_queue.additional) == 1 && length(azurerm_eventgrid_event_subscription.additional) == 1
+    error_message = "Rota adicional deve criar fila e event subscription filtrada."
+  }
+}
+
+run "reject_duplicate_additional_queue_name" {
+  command = plan
+  variables {
+    name_prefix              = "ecelaz001-test"
+    location                 = "eastus2"
+    resource_group_name      = "rg-ecel-azure001-lab"
+    dead_letter_account_name = "staz001dltest"
+    tags                     = {}
+    queue_name               = "orders"
+    subscription_name        = "orders"
+    included_event_types     = ["dcep.order.created.v1"]
+    additional_routes = {
+      dup = {
+        queue_name           = "orders"
+        included_event_types = ["dcep.order.confirmed.v1"]
+      }
+    }
+  }
+  expect_failures = [var.additional_routes]
+}

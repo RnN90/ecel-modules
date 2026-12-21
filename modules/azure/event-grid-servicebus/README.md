@@ -73,11 +73,14 @@ No modules.
 
 | Name | Type |
 | ---- | ---- |
+| [azurerm_eventgrid_event_subscription.additional](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/eventgrid_event_subscription) | resource |
 | [azurerm_eventgrid_event_subscription.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/eventgrid_event_subscription) | resource |
 | [azurerm_eventgrid_topic.events](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/eventgrid_topic) | resource |
+| [azurerm_role_assignment.additional_queue_delivery](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment) | resource |
 | [azurerm_role_assignment.deadletter_delivery](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment) | resource |
 | [azurerm_role_assignment.queue_delivery](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment) | resource |
 | [azurerm_servicebus_namespace.bus](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/servicebus_namespace) | resource |
+| [azurerm_servicebus_queue.additional](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/servicebus_queue) | resource |
 | [azurerm_servicebus_queue.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/servicebus_queue) | resource |
 | [azurerm_storage_account.delivery](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/storage_account) | resource |
 | [azurerm_storage_container.deadletters](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/storage_container) | resource |
@@ -86,6 +89,7 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_additional_routes"></a> [additional\_routes](#input\_additional\_routes) | Rotas adicionais (fila Service Bus + role assignment + event subscription) no mesmo topic/namespace. | <pre>map(object({<br/>    queue_name                   = string<br/>    included_event_types         = list(string)<br/>    lock_duration                = optional(string, "PT1M")<br/>    max_delivery_count           = optional(number, 10)<br/>    default_message_ttl          = optional(string, "P1D")<br/>    requires_duplicate_detection = optional(bool, false)<br/>  }))</pre> | `{}` | no |
 | <a name="input_dead_letter_account_name"></a> [dead\_letter\_account\_name](#input\_dead\_letter\_account\_name) | Nome da Storage Account dedicada ao dead-letter da subscription (3–24 minúsculas e dígitos). | `string` | n/a | yes |
 | <a name="input_dead_letter_container_name"></a> [dead\_letter\_container\_name](#input\_dead\_letter\_container\_name) | Container privado de dead-letter. | `string` | `"event-delivery-deadletters"` | no |
 | <a name="input_included_event_types"></a> [included\_event\_types](#input\_included\_event\_types) | Tipos de evento CloudEvents entregues à fila. | `list(string)` | n/a | yes |
@@ -100,6 +104,7 @@ No modules.
 
 | Name | Description |
 | ---- | ----------- |
+| <a name="output_additional_queue_ids"></a> [additional\_queue\_ids](#output\_additional\_queue\_ids) | Mapa dos IDs das filas adicionais (chave da rota -> ID da fila). |
 | <a name="output_namespace_fqdn"></a> [namespace\_fqdn](#output\_namespace\_fqdn) | FQDN do namespace Service Bus. |
 | <a name="output_queue_id"></a> [queue\_id](#output\_queue\_id) | ID da fila (escopo da role de leitura do consumidor). |
 | <a name="output_queue_name"></a> [queue\_name](#output\_queue\_name) | Nome da fila. |

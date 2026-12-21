@@ -78,6 +78,7 @@ No modules.
 | Name | Type |
 | ---- | ---- |
 | [azurerm_cosmosdb_account.db](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cosmosdb_account) | resource |
+| [azurerm_cosmosdb_sql_container.additional](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cosmosdb_sql_container) | resource |
 | [azurerm_cosmosdb_sql_container.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cosmosdb_sql_container) | resource |
 | [azurerm_cosmosdb_sql_database.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cosmosdb_sql_database) | resource |
 | [azurerm_cosmosdb_sql_role_definition.metadata](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cosmosdb_sql_role_definition) | resource |
@@ -88,6 +89,7 @@ No modules.
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_account_name"></a> [account\_name](#input\_account\_name) | Nome da conta Cosmos DB e prefixo da role de metadata. | `string` | n/a | yes |
+| <a name="input_additional_containers"></a> [additional\_containers](#input\_additional\_containers) | Containers SQL adicionais na mesma conta/database Cosmos DB Serverless (mantém `container_name` principal intacto). | <pre>map(object({<br/>    partition_key_path = string<br/>    default_ttl        = optional(number)<br/>  }))</pre> | `{}` | no |
 | <a name="input_container_name"></a> [container\_name](#input\_container\_name) | Nome do container SQL. | `string` | n/a | yes |
 | <a name="input_database_name"></a> [database\_name](#input\_database\_name) | Nome do database SQL. | `string` | n/a | yes |
 | <a name="input_location"></a> [location](#input\_location) | Região única da conta (sem zona redundante). | `string` | n/a | yes |
@@ -103,6 +105,7 @@ No modules.
 | ---- | ----------- |
 | <a name="output_account_id"></a> [account\_id](#output\_account\_id) | ID da conta (escopo da role de metadata). |
 | <a name="output_account_name"></a> [account\_name](#output\_account\_name) | Nome da conta. |
+| <a name="output_additional_containers"></a> [additional\_containers](#output\_additional\_containers) | Mapa dos containers adicionais criados (nome -> data\_scope). |
 | <a name="output_container"></a> [container](#output\_container) | Nome do container. |
 | <a name="output_data_scope"></a> [data\_scope](#output\_data\_scope) | Escopo do container para a role de dados. |
 | <a name="output_database"></a> [database](#output\_database) | Nome do database. |

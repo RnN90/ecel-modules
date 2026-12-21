@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Phase 03 — Wave 02 (Module Dependency Wave — Release candidata `v0.7.0`, `minor`, `ADR-015`)
+
+- **Novo módulo `modules/azure/apim-standard-v2` (`CONTRACT VALIDATED`, `azurerm >= 5.14.0, < 6.0`):**
+  - Instância `StandardV2` com Outbound VNet Integration (`External`), Managed Identity, hardening TLS/SSL (atributos `azurerm 5.14.0`), `min_api_version = "2021-08-01"`, Diagnostic Settings opcionais, `MDS.md`, `examples/basic`, `examples/enterprise` e testes `contract.tftest.hcl` + `composition.tftest.hcl`.
+- **Evoluções retrocompatíveis (zero alterações em resource addresses e outputs legados; `AZURE-001` preservado):**
+  - `modules/azure/cosmos-sql-serverless`: variável opcional `additional_containers` (com TTL por container) + output `additional_containers` e testes positivos/negativos.
+  - `modules/azure/event-grid-servicebus`: variável opcional `additional_routes` (fila Service Bus + role assignment + event subscription filtrada) + output `additional_queue_ids` e testes positivos/negativos.
+- **Cloud Validation Readiness:** Plano executável, estimativa FinOps independente e revisão independente registrados em `.planning/phases/03-wave-02-module-dependencies/`. Nenhuma tag ou release publicada nesta rodada.
+
 ## v0.6.0 — 2026-12-20
 
 Entrega oficial do módulo **Azure AKS Cluster** (`modules/azure/aks-cluster`) na **Phase 03 — Wave 01 Technology Expansion**, classificação **`minor`** conforme `ADR-015`. Nenhum contrato, arquivo HCL funcional ou lockfile dos 11 módulos existentes foi alterado; zero breaking changes para `AWS-001` e `AZURE-001`. Consuma sempre pelo SHA completo de 40 caracteres do commit do release na `main`.
