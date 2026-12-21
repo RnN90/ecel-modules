@@ -60,3 +60,24 @@ variable "tags" {
   description = "Tags do workload."
   nullable    = false
 }
+
+variable "additional_routes" {
+  type = map(object({
+    queue_name                   = string
+    included_event_types         = list(string)
+    lock_duration                = optional(string, "PT1M")
+    max_delivery_count           = optional(number, 10)
+    default_message_ttl          = optional(string, "P1D")
+    requires_duplicate_detection = optional(bool, false)
+  }))
+  description = "Rotas adicionais (fila Service Bus + role assignment + event subscription) no mesmo topic/namespace."
+  default     = {}
+  nullable    = false
+
+  validation {
+    condition = alltrue([
+      for _, r in var.additional_routes : length(r.included_event_types) > 0 && r.queue_name != var.queue_name
+    ])
+    error_message = "Cada rota adicional deve possuir included_event_types não vazio e queue_name distinto da fila principal."
+  }
+}

@@ -66,3 +66,46 @@ run "example_basic" {
     error_message = "O exemplo básico precisa planejar a conta."
   }
 }
+
+run "additional_containers_and_negative_validation" {
+  command = plan
+  variables {
+    account_name        = "ecelaz001-test-db"
+    resource_group_name = "rg-ecel-azure001-lab"
+    location            = "eastus2"
+    subnet_id           = "/subscriptions/00000000-0000-0000-0000-00000000000c/resourceGroups/net/providers/Microsoft.Network/virtualNetworks/v/subnets/s"
+    tags                = {}
+    database_name       = "commerce"
+    container_name      = "orders"
+    partition_key_path  = "/order_id"
+    writer_role_name    = "ecelaz001-test-db-writer"
+    additional_containers = {
+      catalog = { partition_key_path = "/product_id" }
+      outbox  = { partition_key_path = "/order_id", default_ttl = 86400 }
+    }
+  }
+
+  assert {
+    condition     = length(azurerm_cosmosdb_sql_container.additional) == 2
+    error_message = "Devem ser criados 2 containers adicionais além do container principal."
+  }
+}
+
+run "reject_duplicate_additional_container_name" {
+  command = plan
+  variables {
+    account_name        = "ecelaz001-test-db"
+    resource_group_name = "rg-ecel-azure001-lab"
+    location            = "eastus2"
+    subnet_id           = "/subscriptions/00000000-0000-0000-0000-00000000000c/resourceGroups/net/providers/Microsoft.Network/virtualNetworks/v/subnets/s"
+    tags                = {}
+    database_name       = "commerce"
+    container_name      = "orders"
+    partition_key_path  = "/order_id"
+    writer_role_name    = "ecelaz001-test-db-writer"
+    additional_containers = {
+      orders = { partition_key_path = "/order_id" }
+    }
+  }
+  expect_failures = [var.additional_containers]
+}

@@ -18,3 +18,4 @@ Objetivo: estabelecer fundação de engenharia reutilizável, segura, reproduzí
 ## Phase 03 — Wave 1 Technology Expansion (`IN PROGRESS — azure/aks-cluster CLOUD VALIDATED v0.6.0`)
 
 - **Entrega 01 (`modules/azure/aks-cluster`):** Especificado (`MDS.md`), implementado, validado nos Níveis 1–4 (`CLOUD VALIDATED`) com cleanup integral e publicação da release `v0.6.0` (`ADR-015`). Próximas capacidades Wave 1 (`vnet`, `acr-registry`, `key-vault`, `eks-cluster`, etc.) seguem planejadas.
+- **Wave 02 (`modules/azure/apim-standard-v2`, `cosmos-sql-serverless`, `event-grid-servicebus`):** `apim-standard-v2` implementado e validado nos Níveis 1–3 (`CONTRACT VALIDATED`), evoluções retrocompatíveis (`additional_containers`, `additional_routes`) implementadas e plano de homologação cloud preparado (release candidata `v0.7.0`, sem publicação antes da validação cloud).

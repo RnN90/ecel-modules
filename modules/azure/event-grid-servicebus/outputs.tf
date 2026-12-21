@@ -22,3 +22,8 @@ output "namespace_fqdn" {
   description = "FQDN do namespace Service Bus."
   value       = "${azurerm_servicebus_namespace.bus.name}.servicebus.windows.net"
 }
+
+output "additional_queue_ids" {
+  description = "Mapa dos IDs das filas adicionais (chave da rota -> ID da fila)."
+  value       = { for k, q in azurerm_servicebus_queue.additional : k => q.id }
+}

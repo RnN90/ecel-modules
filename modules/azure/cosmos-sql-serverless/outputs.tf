@@ -37,3 +37,11 @@ output "metadata_role_id" {
   description = "ID da role somente de leitura de metadata."
   value       = azurerm_cosmosdb_sql_role_definition.metadata.id
 }
+
+output "additional_containers" {
+  description = "Mapa dos containers adicionais criados (nome -> data_scope)."
+  value = {
+    for k, c in azurerm_cosmosdb_sql_container.additional :
+    k => "${azurerm_cosmosdb_account.db.id}/dbs/${azurerm_cosmosdb_sql_database.this.name}/colls/${c.name}"
+  }
+}

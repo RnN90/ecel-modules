@@ -46,6 +46,17 @@ resource "azurerm_cosmosdb_sql_container" "this" {
   partition_key_paths = [var.partition_key_path]
 }
 
+resource "azurerm_cosmosdb_sql_container" "additional" {
+  for_each = var.additional_containers
+
+  name                = each.key
+  resource_group_name = var.resource_group_name
+  account_name        = azurerm_cosmosdb_account.db.name
+  database_name       = azurerm_cosmosdb_sql_database.this.name
+  partition_key_paths = [each.value.partition_key_path]
+  default_ttl         = each.value.default_ttl
+}
+
 resource "azurerm_cosmosdb_sql_role_definition" "writer" {
   name                = var.writer_role_name
   resource_group_name = var.resource_group_name
